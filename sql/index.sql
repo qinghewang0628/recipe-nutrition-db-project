@@ -45,8 +45,11 @@ CREATE INDEX IF NOT EXISTS idx_recipes_cuisine_category_time
     INCLUDE (calories_per_serving, estimated_cost_usd, rating);
 
 -- A partial index for the most common filter combination (vegetarian AND
--- gluten free). It stores only the ~2.3k qualifying rows and can be scanned in
--- time order, so the planner can skip sorting entirely for that query shape.
+-- gluten free). It stores only the 1,746 qualifying rows (17.5% of the 9,997
+-- recipes) and can be scanned in time order, so the planner can skip sorting
+-- entirely for that query shape; with the 90-minute bound in q2 it reads 496
+-- index entries. Verify with
+--   select count(*) from recipes where is_vegetarian and is_gluten_free;
 -- Note the predicate must be written exactly as the query writes it.
 CREATE INDEX IF NOT EXISTS idx_recipes_veg_gf_time
     ON recipes (total_time_minutes)
