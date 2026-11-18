@@ -107,18 +107,21 @@ both versions exist (0 differing rows on all four tables).
 
 ```bash
 createdb -h 127.0.0.1 recipe_scale
-python3 scale/run_experiment.py                  # builds t_{small,medium,large} + _noidx schemas
+python3 scale/run_experiment.py --reps 6        # builds t_{small,medium,large} + _noidx schemas
 ```
 
-The script rebuilds both configurations of every tier, measures q1-q3 in
-alternating blocks (four runs each, three blocks) and writes
-`docs/evidence/scale_build.csv`, `scale_timings.csv` and `scale_plans.txt`. Use a
-scratch database: it drops and recreates the `t_*` schemas. Results and the
-reading of them are in `docs/scale_experiment.md`.
+The script rebuilds both configurations of every tier, measures q1-q3 warm - one
+configuration at a time, then a second pass in the opposite order, six runs each,
+so 12 runs per query per configuration - and writes `docs/evidence/scale_build.csv`,
+`scale_timings.csv` and `scale_plans.txt`. `--protocol alternating` keeps the
+older block-by-block schedule for comparison; §3 of `docs/scale_experiment.md`
+explains why it is no longer the default. Use a scratch database: the script
+drops and recreates the `t_*` schemas. Results and the reading of them are in
+`docs/scale_experiment.md`.
 
-In one line: q3's GIN index is worth 15x / 20x / 22x across the three tiers -
-without it a search takes 5.5 s at x20; q2's b-trees hold 2.8x / 2.5x / 2.2x;
-q1's index is a tie at x1 and only 1.3-1.4x at x5/x20, because q1 spends its
+In one line: q3's GIN index is worth 22x at every tier - without it a search takes
+5.3 s at x20; q2's b-trees hold 3.6x / 2.8x / 2.1x; q1's index is a coin flip at
+x1 (the planner often declines it) and 1.4x from x5 up, because q1 spends its
 time aggregating ingredient postings (79k of them at x20) rather than reading
 the heap - which is the finding that feeds Part C's API design.
 
@@ -133,7 +136,8 @@ drift from the numbers:
 | `docs/figures/timings.png` / `.svg` | q1-q3 median time with and without the four secondary indexes, at x1 / x5 / x20 | `python3 tools/plot_timings.py` |
 
 `docs/data_dictionary.md` is the *physical* data dictionary - 11 tables, 125
-columns, 10 foreign keys, 56 CHECK constraints, 5 indexes - generated from
+columns, 10 foreign keys, 56 CHECK constraints, 5 indexes (the 4 query indexes
+plus the UNIQUE constraint index) - generated from
 `pg_catalog` by `python3 tools/gen_data_dictionary.py` (it exits non-zero if a
 column has no description, so it cannot silently fall behind `schema.sql`). The
 *logical* dictionary, with the domain and provenance of every source column,
