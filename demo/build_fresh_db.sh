@@ -30,7 +30,7 @@ time "$PSQL" -X -q -h 127.0.0.1 -d "$DB" -v ON_ERROR_STOP=1 -f sql/load_clean.sq
 cd "$ROOT"
 
 echo
-echo "== 4/4 sql/index.sql: 5 secondary indexes, then ANALYZE =="
+echo "== 4/4 sql/index.sql: 4 query indexes (plus the 1 UNIQUE constraint index), then ANALYZE =="
 time "$PSQL" -X -q -h 127.0.0.1 -d "$DB" -v ON_ERROR_STOP=1 -f sql/index.sql
 
 echo

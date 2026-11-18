@@ -32,7 +32,7 @@ Three true answers; use whichever fits the shot.
 | Where | What it shows |
 |---|---|
 | The Postgres.app window (`/Applications/Postgres.app`) | the server is running, and "Open psql" opens the shell used below |
-| `psql -h 127.0.0.1 -l` | the database list; the two that matter are `recipe_db` (the graded build) and `recipe_scale` (experiment scratch). `recipe_demo` / `recipe_scale_check` / `demo_build` are throwaway copies from runs of the scripts below - safe to `dropdb` |
+| `psql -h 127.0.0.1 -l` | the database list; the two that matter are `recipe_db` (the graded build) and `recipe_scale` (experiment scratch). Anything else (`recipe_demo` from shot 2, `recipe_scale_check` from a scale run) is a throwaway copy - safe to `dropdb` |
 | `ls ~/Library/Application\ Support/Postgres/var-17/base` | the physical files, one directory per database OID - two seconds of "the data is really on disk", nothing to open |
 
 Connection string, for anyone reproducing this:
@@ -41,7 +41,7 @@ Connection string, for anyone reproducing this:
 psql "postgresql://localhost:5432/recipe_db"
 ```
 
-`recipe_db`: 54 MB, 11 tables, 9,997 recipes, 95,912 ingredient lines, 16 index
+`recipe_db`: 53 MB, 11 tables, 9,997 recipes, 95,912 ingredient lines, 16 index
 objects (11 primary keys, 4 query indexes, 1 UNIQUE constraint index).
 
 ## 2. Shot list
@@ -49,7 +49,7 @@ objects (11 primary keys, 4 query indexes, 1 UNIQUE constraint index).
 | # | Shot | Command | On screen | Spoken line | Time |
 |---|---|---|---|---:|---:|
 | 1 | The server and the database | `psql -h 127.0.0.1 -l` then `psql -h 127.0.0.1 -d recipe_db -c '\dt'` | the database list, then 11 tables | "This is the delivered build: eleven tables - seven per-entity tables and four derived ones the load step fills." | 30 s |
-| 2 | *(optional)* Build from nothing | `bash demo/build_fresh_db.sh` | `0.03 s` schema, `1.8 s` load, `1.2 s` index, `recipes 9997 / ingredients 95912 / index_objects 16` | "The database is not a magic artifact: schema, then COPY of the cleaned CSVs, then the indexes - three seconds on this laptop." | 40 s |
+| 2 | *(optional)* Build from nothing | `bash demo/build_fresh_db.sh` | `0.03-0.04 s` schema, `1.8-1.9 s` load, `1.2 s` index, `recipes 9997 / ingredients 95912 / index_objects 16` | "The database is not a magic artifact: schema, then COPY of the cleaned CSVs, then the indexes - three seconds on this laptop." | 40 s |
 | 3 | Schema tour | `psql -X -h 127.0.0.1 -d recipe_db -f demo/tour.sql` (sections 1-2) | table sizes, exact counts, then `\d+ recipe_allergens` with its PK, two CHECKs and a deferred FK, then the four secondary indexes | "Constraints live in the database, not in the ETL: this table cannot hold a row whose allergen count disagrees with its booleans." | 60 s |
 | 4 | The three queries | same file, section 3 | three result sets and per-statement `Time:` lines | "q1 returns 10 recipes for three ingredients, q2 14 recipes under the filter, q3 20 recipes ranked by text relevance with a highlighted snippet." | 90 s |
 | 5 | Index on vs index off | `python3 demo/index_experiment.py` | 6 lines: median + scan node per configuration | "Same SQL, indexes switched off: q3 goes from 15 ms to 290 ms, q2 from 0.4 to 3.9 ms. This is what the report's index table is about." | 60 s |

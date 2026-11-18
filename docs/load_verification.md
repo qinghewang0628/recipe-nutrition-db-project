@@ -12,7 +12,7 @@ why. Raw outputs are in `docs/evidence/`.
 | Database | `recipe_db` (recreated for this run) |
 | Data | `part_a/data/clean/*.csv` (11 tables, SHA-256 pinned in `part_a/data/manifest.json`) |
 | Scripts | `sql/schema.sql`, `part_a/sql/load_clean.sql`, `sql/index.sql` |
-| Database size | 52 MB (heap 43 MB, indexes 5.6 MB) |
+| Database size | 53 MB (`pg_database_size`); `pg_relation_size` sums to 31 MB of tables and 13 MB of indexes, the difference being TOAST, free-space maps and the catalogs |
 
 ## 1. What was executed
 
