@@ -146,8 +146,8 @@ Two observations worth carrying into the report:
 
 The two files are full `EXPLAIN (ANALYZE, BUFFERS)` captures from `recipe_db`.
 Only the node types and row estimates are quoted here - the per-node timings in
-those captures predate the interleaved protocol of §6, so §6's totals are the
-ones to trust.
+those captures predate the protocol of §6, so §6's totals are the ones to
+trust.
 
 q1, without indexes:
 
@@ -164,6 +164,12 @@ q1, with indexes:
 
 The `INCLUDE (recipe_id)` matters here: the result is an index-only scan, so the
 15 MB heap of `ingredients` is never touched after the index probe.
+
+This is the capture in which the planner did take the index. The `t_small`
+recording behind §6 did not - it read the same 95,912 rows with a sequential
+scan and a hash join - which is the whole point of the paragraph under §6's
+table: the two plans cost within a few milliseconds of each other at 10k rows,
+so both appear in the evidence depending on when it was taken.
 
 q3, with indexes:
 
@@ -188,13 +194,13 @@ q3, with indexes:
   derived tables were proven equal to Part A's with `EXCEPT ALL`
   (`docs/evidence/derivation_equivalence.txt`), and the plans in §7 match the
   `t_small` plans line for line.
-- Timings are single-session medians on a laptop (Postgres.app, no tuning), with
-  the indexed and unindexed configurations interleaved so that neither group
-  runs entirely on a throttled CPU. Ratios reproduce between runs; the third
-  significant digit does not (absolute times move by up to 2x between runs on
-  this machine).
+- Timings are single-session medians on a laptop (Postgres.app, no tuning), one
+  configuration at a time with a second, order-swapped pass, so no group of runs
+  sits entirely on a throttled CPU and neither schema's heap gets evicted between
+  runs. Ratios reproduce between runs; the third significant digit does not
+  (absolute times move by up to 2x between runs on this machine).
 - q3 keeps `ts_headline` inside the outer `SELECT`, after the `LIMIT`, so the
-  measured 28.6 ms includes highlighting of only the 20 returned documents. Run
+  measured 12.9 ms includes highlighting of only the 20 returned documents. Run
   as a single expression over the whole table it would dominate the query.
 - The 50k and 200k tiers contain only 7 of the 11 tables (no
   `search_document`, `ingredient_master`, `cuisine_category`, `dietary_audit`),
