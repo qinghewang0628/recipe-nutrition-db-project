@@ -37,7 +37,8 @@ exact four commands (create, schema, load, index). It needs
 ## 2. What is frozen
 
 schema v1.0: 11 tables, 125 columns, 10 foreign keys, 56 `CHECK` constraints,
-5 secondary indexes (16 index objects including the 11 primary keys). Row counts
+4 secondary indexes plus 1 UNIQUE constraint index (16 index objects including
+the 11 primary keys). Row counts
 are in `docs/load_verification.md` section 2; every column is described in
 `docs/data_dictionary.md`.
 
@@ -55,9 +56,9 @@ ranking decision rather than only the syntax.
 
 | | Question | Index it uses | x1 | x5 | x20 | speed-up |
 |---|---|---|---:|---:|---:|---|
-| q1 | what can I cook with these ingredients? | `idx_ingredients_canonical` (`canonical_id` `INCLUDE recipe_id`) | 17.4 ms | 54.7 ms | 270 ms | 0.99x / 1.43x / 1.34x |
-| q2 | filter by cuisine, category, time, cost, calories, spice, difficulty, rating, diet, allergens | `idx_recipes_cuisine_category_time` + partial `idx_recipes_veg_gf_time` | 0.60 ms | 2.6 ms | 3.7 ms | 2.78x / 2.55x / 2.22x |
-| q3 | full-text search over the composite document | `idx_search_document_fts` (GIN on the `to_tsvector` expression) | 29 ms | 98 ms | 245 ms | 15.0x / 20.4x / 22.4x |
+| q1 | what can I cook with these ingredients? | `idx_ingredients_canonical` (`canonical_id` `INCLUDE recipe_id`) | 9.2 ms | 33.9 ms | 262 ms | 1.0x / 1.5x / 1.4x (planner declines it at x1, §3) |
+| q2 | filter by cuisine, category, time, cost, calories, spice, difficulty, rating, diet, allergens | `idx_recipes_cuisine_category_time` + partial `idx_recipes_veg_gf_time` | 0.27 ms | 1.6 ms | 3.7 ms | 3.6x / 2.8x / 2.1x |
+| q3 | full-text search over the composite document | `idx_search_document_fts` (GIN on the `to_tsvector` expression) | 13 ms | 60 ms | 235 ms | 22.0x / 22.1x / 22.7x |
 
 (medians of 12 runs, indexed vs identical data without secondary indexes;
 `docs/evidence/scale_timings.csv`, discussion in `docs/scale_experiment.md`
@@ -65,10 +66,15 @@ sections 4-6.)
 
 What this means for the API layer:
 
-- **q1 is a tie at x1 and only worth 1.3x at x20.** The cost is the aggregate
-  over `ingredients`, not the scan. Do not "optimise" it by dropping the
-  index - and do not build the UI on a fresh call per keystroke; the honest
-  options are a cache or a precomputed overlap table, and either is a
+- **q1's index is a plan the planner declines at 10k rows and takes from 50k up.**
+  At x1 the recorded plan for *both* configurations is `Hash Join > Seq Scan on
+  ingredients`, so the ratio is 1.0x: three covering-index probes plus one
+  primary-key lookup per posting do not beat one scan of a 15 MB heap. The choice
+  is close enough to flip between runs of the same build - when it flips the query
+  goes from 9.2 to ~3 ms (`docs/scale_experiment.md` §4.1). From x5 up it is chosen
+  and worth 1.4-1.5x (15 ms per call at x5, 99 ms at x20). Do not "optimise" it by
+  dropping the index - and do not build the UI on a fresh call per keystroke; the
+  honest options are a cache or a precomputed overlap table, and either is a
   documented design decision, not a hidden one.
 - **q2 is already sub-millisecond.** Bind the parameters, do not rewrite the SQL.
   `NULL` means "no constraint" for every parameter; the API must pass `NULL`
@@ -129,6 +135,7 @@ What this means for the API layer:
 | What the queries return | `docs/evidence/query_results.txt` (10 / 14 / 20 rows) |
 | Schema, keys, indexes, dictionary | `docs/schema-design.md`, `docs/data_dictionary.md` |
 | Figures | `docs/figures/er-diagram.{png,svg}`, `timings.{png,svg}` |
+| The demo video's database segment | `demo/tour.sql`, `demo/index_experiment.py`, `demo/build_fresh_db.sh`, plan and expected output in `docs/demo_runbook.md` |
 
 The two `docs/figures/timings.*` files and `docs/data_dictionary.md` are
 generated, not typed: `python3 tools/plot_timings.py` (reads

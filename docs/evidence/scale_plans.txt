@@ -1,71 +1,71 @@
 ===== small q1 indexed =====
-runs_ms=[30.784, 45.239, 47.241, 40.118, 16.159, 16.538, 19.113, 18.284, 15.563, 15.753, 15.577, 15.553]
-plan: Limit > Result > Nested Loop > Nested Loop > CTE Scan > Seq Scan(ingredient_master) > Index Scan(ingredient_stats idx=ingredient_stats_pkey) > CTE Scan
+runs_ms=[9.265, 9.894, 9.222, 9.078, 9.204, 9.305, 9.149, 9.165, 9.399, 9.173, 9.11, 9.16]
+plan: Limit > Result > Nested Loop > Nested Loop > CTE Scan > Seq Scan(ingredient_master) > Index Scan(ingredient_stats idx=ingredient_stats_pkey) > CTE Scan > Sort > Nested Loop > Aggregate > Aggregate > CTE Scan > CTE Scan > Aggregate > Hash Join > Seq Scan(ingredients) > Hash > CTE Scan > Index Scan(recipes idx=recipes_pkey)
 
 ===== small q1 noindex =====
-runs_ms=[18.845, 16.542, 17.494, 17.101, 27.693, 30.336, 31.39, 27.171, 16.795, 16.853, 16.363, 16.546]
-plan: Limit > Result > Nested Loop > Nested Loop > CTE Scan > Seq Scan(ingredient_master) > Index Scan(ingredient_stats idx=ingredient_stats_pkey) > CTE Scan
+runs_ms=[9.873, 9.544, 9.626, 9.585, 10.097, 9.615, 9.466, 9.48, 9.415, 9.42, 9.458, 9.493]
+plan: Limit > Result > Nested Loop > Nested Loop > CTE Scan > Seq Scan(ingredient_master) > Index Scan(ingredient_stats idx=ingredient_stats_pkey) > CTE Scan > Sort > Nested Loop > Aggregate > Aggregate > CTE Scan > CTE Scan > Aggregate > Hash Join > Seq Scan(ingredients) > Hash > CTE Scan > Index Scan(recipes idx=recipes_pkey)
 
 ===== small q2 indexed =====
-runs_ms=[1.607, 0.789, 0.763, 0.623, 0.553, 0.584, 0.73, 2.282, 0.392, 0.433, 0.451, 0.462]
+runs_ms=[0.264, 0.249, 0.248, 0.305, 0.279, 0.272, 0.263, 0.249, 0.272, 0.285, 0.266, 0.302]
 plan: Limit > Sort > Nested Loop > Bitmap Heap Scan(recipes) > Bitmap Index Scan > Index Scan(recipe_allergens idx=recipe_allergens_pkey) > Function Scan
 
 ===== small q2 noindex =====
-runs_ms=[1.599, 1.674, 1.607, 1.504, 3.211, 3.857, 4.119, 3.64, 1.637, 1.683, 1.695, 1.668]
+runs_ms=[1.014, 0.992, 0.974, 0.967, 0.976, 0.959, 0.972, 0.978, 0.956, 0.936, 0.958, 1.031]
 plan: Limit > Sort > Nested Loop > Seq Scan(recipes) > Index Scan(recipe_allergens idx=recipe_allergens_pkey) > Function Scan
 
 ===== small q3 indexed =====
-runs_ms=[28.625, 28.521, 28.265, 28.966, 33.407, 35.184, 36.36, 33.551, 21.339, 21.806, 21.809, 21.64]
-plan: Nested Loop > Result > CTE Scan > Nested Loop > Nested Loop > Limit > CTE Scan > Sort
+runs_ms=[12.535, 12.515, 12.903, 13.023, 12.785, 12.902, 12.685, 12.964, 18.041, 18.472, 16.614, 15.534]
+plan: Nested Loop > Result > CTE Scan > Nested Loop > Nested Loop > Limit > CTE Scan > Sort > Nested Loop > CTE Scan > Bitmap Heap Scan(recipe_search_document) > Bitmap Index Scan > Index Scan(recipe_search_document idx=recipe_search_document_pkey) > Index Scan(recipes idx=recipes_pkey) > CTE Scan
 
 ===== small q3 noindex =====
-runs_ms=[358.31, 396.411, 399.951, 416.822, 478.154, 498.9, 470.998, 441.451, 459.382, 403.986, 352.249, 458.428]
-plan: Nested Loop > Result > CTE Scan > Nested Loop > Nested Loop > Limit > CTE Scan > Sort
+runs_ms=[295.215, 290.372, 263.579, 279.265, 293.223, 263.543, 296.043, 292.64, 292.836, 275.769, 264.957, 279.338]
+plan: Nested Loop > Result > CTE Scan > Nested Loop > Nested Loop > Limit > CTE Scan > Sort > Nested Loop > CTE Scan > Seq Scan(recipe_search_document) > Index Scan(recipe_search_document idx=recipe_search_document_pkey) > Index Scan(recipes idx=recipes_pkey) > CTE Scan
 
 ===== medium q1 indexed =====
-runs_ms=[54.763, 54.319, 54.672, 54.454, 79.557, 80.712, 79.833, 79.206, 50.846, 47.773, 88.297, 47.23]
-plan: Limit > Result > Nested Loop > Nested Loop > CTE Scan > Seq Scan(ingredient_master) > Index Scan(ingredient_stats idx=ingredient_stats_pkey) > CTE Scan
+runs_ms=[60.195, 52.712, 51.421, 51.976, 50.113, 51.247, 16.546, 17.512, 17.689, 17.345, 16.68, 17.091]
+plan: Limit > Result > Nested Loop > Nested Loop > CTE Scan > Seq Scan(ingredient_master) > Index Scan(ingredient_stats idx=ingredient_stats_pkey) > CTE Scan > Sort > Nested Loop > Aggregate > Aggregate > CTE Scan > CTE Scan > Aggregate > Nested Loop > CTE Scan > Index Only Scan(ingredients idx=idx_ingredients_canonical) > Index Scan(recipes idx=recipes_pkey)
 
 ===== medium q1 noindex =====
-runs_ms=[52.642, 53.706, 53.093, 53.538, 81.74, 79.496, 79.578, 79.069, 80.228, 85.709, 76.949, 74.05]
-plan: Limit > Result > Nested Loop > Nested Loop > CTE Scan > Seq Scan(ingredient_master) > Index Scan(ingredient_stats idx=ingredient_stats_pkey) > CTE Scan
+runs_ms=[49.358, 49.472, 49.462, 49.324, 50.211, 48.77, 51.185, 49.236, 49.018, 49.19, 47.578, 48.954]
+plan: Limit > Result > Nested Loop > Nested Loop > CTE Scan > Seq Scan(ingredient_master) > Index Scan(ingredient_stats idx=ingredient_stats_pkey) > CTE Scan > Sort > Nested Loop > Aggregate > Aggregate > CTE Scan > CTE Scan > Aggregate > Hash Join > Seq Scan(ingredients) > Hash > CTE Scan > Index Scan(recipes idx=recipes_pkey)
 
 ===== medium q2 indexed =====
-runs_ms=[1.653, 1.591, 1.548, 1.591, 2.57, 2.586, 2.569, 2.696, 3.739, 3.68, 3.929, 3.989]
+runs_ms=[1.329, 1.579, 1.576, 1.81, 1.568, 1.623, 1.432, 1.653, 1.718, 1.574, 1.497, 1.455]
 plan: Limit > Sort > Nested Loop > Bitmap Heap Scan(recipes) > Bitmap Index Scan > Index Scan(recipe_allergens idx=recipe_allergens_pkey) > Function Scan
 
 ===== medium q2 noindex =====
-runs_ms=[5.183, 4.978, 5.128, 5.326, 7.679, 7.626, 7.924, 8.022, 6.996, 6.446, 6.211, 6.695]
+runs_ms=[4.44, 4.572, 4.453, 4.328, 4.353, 4.375, 4.259, 4.282, 4.313, 4.483, 4.362, 4.358]
 plan: Limit > Sort > Nested Loop > Seq Scan(recipes) > Index Scan(recipe_allergens idx=recipe_allergens_pkey) > Function Scan
 
 ===== medium q3 indexed =====
-runs_ms=[62.266, 66.209, 61.407, 65.121, 99.691, 98.693, 98.193, 97.223, 129.951, 113.914, 115.214, 104.928]
-plan: Nested Loop > Result > CTE Scan > Nested Loop > Nested Loop > Limit > CTE Scan > Sort
+runs_ms=[57.12, 57.127, 59.957, 56.931, 60.584, 60.644, 59.894, 59.027, 60.843, 60.232, 60.279, 59.256]
+plan: Nested Loop > Result > CTE Scan > Nested Loop > Nested Loop > Limit > CTE Scan > Sort > Nested Loop > CTE Scan > Bitmap Heap Scan(recipe_search_document) > Bitmap Index Scan > Index Scan(recipe_search_document idx=recipe_search_document_pkey) > Index Scan(recipes idx=recipes_pkey) > CTE Scan
 
 ===== medium q3 noindex =====
-runs_ms=[1862.09, 2128.942, 2235.316, 2268.904, 2259.079, 1882.835, 3640.938, 4552.345, 1671.786, 1616.518, 1492.737, 1469.939]
-plan: Nested Loop > Result > CTE Scan > Nested Loop > Nested Loop > Limit > CTE Scan > Sort
+runs_ms=[1365.411, 1417.23, 1283.633, 1301.929, 1419.144, 1298.71, 1316.333, 1387.39, 1355.525, 1325.343, 1326.251, 1308.388]
+plan: Nested Loop > Result > CTE Scan > Nested Loop > Nested Loop > Limit > CTE Scan > Sort > Nested Loop > CTE Scan > Seq Scan(recipe_search_document) > Index Scan(recipe_search_document idx=recipe_search_document_pkey) > Index Scan(recipes idx=recipes_pkey) > CTE Scan
 
 ===== large q1 indexed =====
-runs_ms=[265.517, 273.48, 275.407, 274.049, 264.085, 268.149, 271.38, 274.339, 267.455, 263.834, 271.484, 265.979]
-plan: Limit > Result > Nested Loop > Nested Loop > CTE Scan > Seq Scan(ingredient_master) > Index Scan(ingredient_stats idx=ingredient_stats_pkey) > CTE Scan
+runs_ms=[358.063, 348.976, 349.064, 250.355, 242.723, 241.861, 263.775, 273.178, 272.855, 259.502, 258.771, 254.062]
+plan: Limit > Result > Nested Loop > Nested Loop > CTE Scan > Seq Scan(ingredient_master) > Index Scan(ingredient_stats idx=ingredient_stats_pkey) > CTE Scan > Sort > Nested Loop > Aggregate > Aggregate > CTE Scan > CTE Scan > Group > Sort > Nested Loop > CTE Scan > Index Only Scan(ingredients idx=idx_ingredients_canonical) > Index Scan(recipes idx=recipes_pkey)
 
 ===== large q1 noindex =====
-runs_ms=[369.514, 356.856, 348.694, 357.204, 362.725, 358.608, 354.893, 362.851, 364.516, 359.619, 365.738, 363.74]
-plan: Limit > Result > Nested Loop > Nested Loop > CTE Scan > Seq Scan(ingredient_master) > Index Scan(ingredient_stats idx=ingredient_stats_pkey) > CTE Scan
+runs_ms=[358.511, 350.593, 345.084, 348.768, 361.612, 359.475, 350.885, 447.817, 370.44, 417.943, 365.33, 361.9]
+plan: Limit > Result > Nested Loop > Nested Loop > CTE Scan > Seq Scan(ingredient_master) > Index Scan(ingredient_stats idx=ingredient_stats_pkey) > CTE Scan > Sort > Nested Loop > Aggregate > Aggregate > CTE Scan > CTE Scan > Group > Sort > Hash Join > Seq Scan(ingredients) > Hash > CTE Scan > Index Scan(recipes idx=recipes_pkey)
 
 ===== large q2 indexed =====
-runs_ms=[3.584, 3.554, 3.631, 3.737, 3.648, 3.708, 3.695, 3.794, 3.737, 3.652, 3.586, 3.775]
+runs_ms=[3.821, 3.804, 3.819, 3.745, 3.825, 3.828, 3.649, 3.56, 3.692, 3.618, 3.485, 3.638]
 plan: Limit > Nested Loop > Gather Merge > Sort > Bitmap Heap Scan(recipes) > Bitmap Index Scan > Index Scan(recipe_allergens idx=recipe_allergens_pkey) > Function Scan
 
 ===== large q2 noindex =====
-runs_ms=[8.356, 8.373, 8.413, 8.381, 8.137, 8.144, 7.94, 8.211, 8.123, 8.062, 8.005, 8.018]
+runs_ms=[7.83, 7.73, 7.83, 7.792, 8.036, 7.884, 7.703, 7.759, 7.818, 7.656, 7.736, 7.8]
 plan: Limit > Nested Loop > Gather Merge > Sort > Seq Scan(recipes) > Index Scan(recipe_allergens idx=recipe_allergens_pkey) > Function Scan
 
 ===== large q3 indexed =====
-runs_ms=[242.61, 239.114, 238.171, 240.422, 248.716, 246.287, 246.359, 243.95, 254.227, 244.449, 246.555, 246.208]
-plan: Nested Loop > Result > CTE Scan > Nested Loop > Nested Loop > Limit > CTE Scan > Sort
+runs_ms=[225.504, 226.881, 238.861, 224.573, 233.713, 235.437, 255.673, 224.536, 238.805, 242.49, 238.494, 229.799]
+plan: Nested Loop > Result > CTE Scan > Nested Loop > Nested Loop > Limit > CTE Scan > Sort > Nested Loop > CTE Scan > Bitmap Heap Scan(recipe_search_document) > Bitmap Index Scan > Index Scan(recipe_search_document idx=recipe_search_document_pkey) > Index Scan(recipes idx=recipes_pkey) > CTE Scan
 
 ===== large q3 noindex =====
-runs_ms=[5511.898, 5500.923, 5608.442, 5208.257, 5601.528, 5421.642, 5172.161, 5407.163, 5691.163, 5493.462, 5654.389, 5195.075]
-plan: Nested Loop > Result > CTE Scan > Nested Loop > Nested Loop > Limit > CTE Scan > Sort
+runs_ms=[5389.049, 5497.661, 5597.816, 6239.088, 5628.172, 5290.355, 5185.58, 5140.104, 5288.942, 5137.174, 5359.44, 5305.999]
+plan: Nested Loop > Result > CTE Scan > Nested Loop > Nested Loop > Limit > CTE Scan > Sort > Nested Loop > CTE Scan > Seq Scan(recipe_search_document) > Index Scan(recipe_search_document idx=recipe_search_document_pkey) > Index Scan(recipes idx=recipes_pkey) > CTE Scan

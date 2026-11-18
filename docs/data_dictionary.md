@@ -10,7 +10,7 @@
 > Cardinality and relationships: `docs/figures/er-diagram.png`. Design rationale:
 > `docs/schema-design.md`.
 
-Totals: **11 tables, 125 columns, 56 CHECK constraints, 10 foreign keys, 5 secondary indexes.**
+Totals: **11 tables, 125 columns, 56 CHECK constraints, 10 foreign keys, 4 query indexes and 1 UNIQUE (16 index objects in total with the 11 primary keys).**
 
 ## 1. Tables
 

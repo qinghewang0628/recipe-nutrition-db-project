@@ -1,10 +1,11 @@
 # 10k tier: t_small (Part B rebuild of the 4 tables the tier does not ship)
-# vs t_small_noidx (same data, no secondary indexes). 12 runs per
-# configuration in alternating blocks; see docs/scale_experiment.md section 3.
+# vs t_small_noidx (same data, no secondary indexes). Two passes of six runs
+# per configuration, the second pass in the opposite order; see
+# docs/scale_experiment.md section 3.
 query,indexes,runs,median_ms,min_ms,max_ms
-q1,all,12,17.411,15.553,47.241
-q1,none,12,17.297,16.363,31.39
-q2,all,12,0.603,0.392,2.282
-q2,none,12,1.679,1.504,4.119
-q3,all,12,28.573,21.339,36.36
-q3,none,12,429.137,352.249,498.9
+q1,all,12,9.189,9.078,9.894
+q1,none,12,9.518,9.415,10.097
+q2,all,12,0.269,0.248,0.305
+q2,none,12,0.973,0.936,1.031
+q3,all,12,12.934,12.515,18.472
+q3,none,12,284.855,263.543,296.043

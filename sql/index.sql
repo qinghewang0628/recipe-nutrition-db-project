@@ -21,10 +21,12 @@
 -- carried in the leaf pages (INCLUDE) so the scan can be index-only: q1 needs
 -- no other column from this table (names and units live in the dimensions).
 --
--- This is the one index whose payoff depends on scale: at x1 the 15 MB heap
--- fits in cache and the index only changes the plan, not the runtime (a tie,
--- 1.05x by minimum); at x20 (293 MB) it is worth 1.3x, i.e. 91 ms per call of
--- the 361 ms an unindexed scan costs. Numbers in docs/scale_experiment.md.
+-- This is the one index whose payoff is not a stable speed-up: at x1 the two
+-- access paths cost about the same (9.2 ms indexed vs 9.5 ms unindexed in the
+-- recorded run) and the planner declines the index on close calls - when it does
+-- take it, the same query runs in ~3 ms. From x5 up it is chosen consistently
+-- and is worth 1.4-1.5x, because the 293 MB heap at x20 is no longer scanned.
+-- Numbers and the two measurement protocols: docs/scale_experiment.md 4.1 and 6.
 -- ---------------------------------------------------------------------------
 CREATE INDEX IF NOT EXISTS idx_ingredients_canonical
     ON ingredients (canonical_id) INCLUDE (recipe_id);

@@ -15,9 +15,21 @@ Dropping the indexes between two runs biases the result on a laptop: the first
 group runs on a cold CPU and the second group after the CPU has been throttled,
 so "no index" always looks slower. The script therefore builds every tier twice,
 `t_<tier>` (shipping configuration, sql/index.sql applied) and
-`t_<tier>_noidx` (same data, no secondary indexes, ANALYZEd), and then measures
-the two schemas in alternating blocks. Reported figures are the median and the
-minimum over all runs of all blocks.
+`t_<tier>_noidx` (same data, no secondary indexes, ANALYZEd), and measures them
+under one of two protocols:
+
+  warm (default)  one configuration at a time, two passes with the order swapped
+                  (indexed/noindex, then noindex/indexed) - 2 * reps runs per
+                  configuration. Each schema's pages stay in the buffer pool for
+                  its whole pass, which is what an application sees.
+  alternating     interleave the two configurations block by block, --blocks
+                  blocks of reps runs each. Fair to a drifting CPU, but at x1 the
+                  two schemas (57.7 MB + 46.4 MB) exceed Postgres.app's default
+                  shared_buffers = 128 MB, so each block evicts the other's heap
+                  and both configurations pay for the read. Reproduced for
+                  comparison only; see docs/scale_experiment.md 4.1.
+
+Reported figures are the median and the minimum over all runs of the protocol.
 
 Usage (from the repository root):
     python3 scale/run_experiment.py                  # small medium large
@@ -96,7 +108,14 @@ def analyze_statements() -> list[str]:
             if l.strip().upper().startswith("ANALYZE ")]
 
 
-def plan_summary(plan: dict, limit: int = 8) -> str:
+def plan_summary(plan: dict, limit: int = 24) -> str:
+    """Node path of the plan, depth first.
+
+    The limit is only a guard against pathological plans: q1's plan alone has
+    eleven nodes (two nested loops, three CTE scans, the `ingredients` scan),
+    and truncating at eight silently produced identical summaries for the
+    indexed and unindexed configurations.
+    """
     parts: list[str] = []
 
     def walk(node: dict) -> None:
@@ -200,13 +219,26 @@ def main() -> None:
     ap.add_argument("--database", default="recipe_scale")
     ap.add_argument("--tiers", nargs="+", default=["small", "medium", "large"],
                     choices=["small", "medium", "large"])
-    ap.add_argument("--reps", type=int, default=4, help="runs per block")
-    ap.add_argument("--blocks", type=int, default=3, help="alternating blocks")
+    ap.add_argument("--reps", type=int, default=4, help="runs per block / per pass")
+    ap.add_argument("--blocks", type=int, default=3,
+                    help="alternating protocol only: number of blocks of --reps "
+                         "runs; ignored under --protocol warm, which always runs "
+                         "2 passes (one per order)")
+    ap.add_argument("--protocol", choices=("warm", "alternating"), default="warm",
+                    help="warm (default): one configuration at a time, two passes with "
+                         "the order swapped; alternating: interleave the configurations "
+                         "block by block. Alternating is right for a drifting CPU but "
+                         "wrong for a small buffer pool - at x1 the two schemas are 104 MB "
+                         "against shared_buffers = 128 MB, neither heap stays resident, "
+                         "and q1's ratio collapses to 1.0x. See docs/scale_experiment.md "
+                         "section 4.1.")
     ap.add_argument("--skip-noindex", action="store_true",
                     help="only measure the shipping (indexed) configuration")
     args = ap.parse_args()
 
     EVIDENCE.mkdir(parents=True, exist_ok=True)
+    if args.protocol == "warm":
+        args.blocks = 2          # one pass per order; more would be wasted time
     stmts = statement_list(ROOT / "sql" / "queries.sql")
     if len(stmts) != 3:
         sys.exit(f"expected 3 statements in sql/queries.sql, found {len(stmts)}")
@@ -246,6 +278,19 @@ def main() -> None:
             for i, stmt in enumerate(stmts, 1):
                 explain(built["schema"], args.database, stmt, reps=1, warmup=0)
         for block in range(1, args.blocks + 1):
+            if args.protocol == "warm":
+                # One configuration at a time, twice, order swapped: every series
+                # gets a pass as the first and as the second to run, so drift
+                # affects both sides equally.
+                order = configs if block == 1 else list(reversed(configs))
+                for label, built in order:
+                    for i, stmt in enumerate(stmts, 1):
+                        res = explain(built["schema"], args.database, stmt, reps=args.reps)
+                        collected[label][i].extend(res["times"])
+                        plans[(label, i)] = res
+                print(f"  pass {block}/2 done, order {'+'.join(l for l, _ in order)}",
+                      flush=True)
+                continue
             for label, built in configs:
                 for i, stmt in enumerate(stmts, 1):
                     res = explain(built["schema"], args.database, stmt, reps=args.reps)

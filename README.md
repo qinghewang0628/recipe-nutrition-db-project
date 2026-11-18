@@ -19,6 +19,8 @@ the ER diagram and the load/scale verification live in `docs/`.
 | `docs/figures/` | B | Rendered ER diagram (`er-diagram.png` / `.svg`) and index timings (`timings.png` / `.svg`) |
 | `tools/`   | B     | Generators for `docs/data_dictionary.md` and `docs/figures/timings.*` |
 | `HANDOFF.md` | B    | What C and D need from Part B: one-minute database restore, frozen schema v1.0, the index each query owns, traps, evidence map |
+| `demo/`    | B/D   | On-camera tour: `tour.sql` (schema, queries, integrity, refusals), `index_experiment.py` (index on/off), `build_fresh_db.sh` (rebuild from CSV) |
+| `docs/demo_runbook.md` | D | Six-shot recording plan for the database segment, expected output, narration script |
 | `report/`  | D     | Final report and figures                                              |
 | `dataset/` | -     | Raw course CSVs, local only (licence unconfirmed), not committed      |
 

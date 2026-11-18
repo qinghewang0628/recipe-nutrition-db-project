@@ -1,7 +1,7 @@
 # Scale Experiment (Part B)
 
 Do the four indexes still earn their place when the data grows? The 10k tier
-answers q1-q3 in 17 ms, 0.6 ms and 29 ms, which is too fast to separate signal
+answers q1-q3 in 9 ms, 0.3 ms and 13 ms, which is too fast to separate signal
 from laptop noise. This document records the same three queries, unchanged, on
 Part A's x1, x5 and x20 tiers (9,997 / 49,985 / 199,940 recipes), with and
 without `sql/index.sql`.
@@ -53,8 +53,9 @@ byte-for-byte as delivered, with the same parameter literals.
 
 ```bash
 createdb -h 127.0.0.1 recipe_scale
-python3 scale/run_experiment.py                    # all three tiers
-python3 scale/run_experiment.py --tiers large --blocks 2   # one tier
+python3 scale/run_experiment.py --reps 6                    # all three tiers, 12 runs
+python3 scale/run_experiment.py --tiers large --reps 6      # one tier
+python3 scale/run_experiment.py --protocol alternating      # the older protocol, §3
 ```
 
 Per tier the script creates `t_<tier>` (schema -> `load_ingredient_master.sql` ->
@@ -65,12 +66,12 @@ so the two plans come from identical statistics).
 | Tier | recipes | ingredients | steps | search docs | `t_*` size | `t_*_noidx` size | load | derive | index |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | x1 | 9,997 | 95,912 | 84,616 | 9,997 | 57.7 MB | 46.4 MB | 1.6 s | 0.4 s | 1.2 s |
-| x5 | 49,985 | 472,756 | 423,080 | 49,985 | 292.6 MB | 238.5 MB | 13.1 s | 3.6 s | 6.0 s |
-| x20 | 199,940 | 1,890,743 | 1,692,320 | 199,940 | 1,137 MB | 929 MB | 44.5 s | 12.4 s | 10.4 s |
+| x5 | 49,985 | 472,756 | 423,080 | 49,985 | 292.6 MB | 238.5 MB | 9.8 s | 2.5 s | 4.4 s |
+| x20 | 199,940 | 1,890,743 | 1,692,320 | 199,940 | 1,137 MB | 929 MB | 35.4 s | 14.3 s | 11.1 s |
 
-Both phases are linear in the input (x20 is 27x the x1 load time for 20x the
-rows; the derivation 30x) and cheap enough that rebuilding the four tables costs
-a fraction of the load. The index build is the cheapest part: 10.4 s for four
+Both phases are linear in the input (x20 is 23x the x1 load time for 20x the
+rows; the derivation 32x) and cheap enough that rebuilding the four tables costs
+a fraction of the load. The index build is the cheapest part: 11.1 s for four
 indexes over 1.9 M ingredient rows.
 
 The post-derivation checks print `unmapped_ingredient_rows=0` on every tier (no
@@ -79,19 +80,29 @@ The post-derivation checks print `unmapped_ingredient_rows=0` on every tier (no
 
 ## 3. Measurement protocol
 
-Two traps to avoid, both of which produce a flattering and wrong answer:
+Two traps, both of which produce a flattering and wrong answer:
 
-- **Don't drop the indexes between the two runs.** On a laptop the first group
-  of runs is measured while the CPU is cold and the second group after it has
-  throttled, so "no index" always looks slower. An early version of this
-  experiment did exactly that and reported q1 as 3.3x faster with indexes
-  (`docs/load_verification.md` records the correction). Instead the script
-  builds two schemas per tier and alternates between them.
-- **Don't trust single runs.** Warm-up runs, then 4 measured runs per block, 3
-  blocks, alternating `indexed` -> `noindex` inside every block: 12 runs per
+- **Don't drop the indexes between the two runs.** The two configurations are
+  separate schemas (`t_<tier>` and `t_<tier>_noidx`), built back to back with the
+  same `ANALYZE` calls, so no measurement is ever taken on a server that has just
+  had its indexes dropped.
+- **Don't trust single runs.** Six measured runs per configuration per pass, two
+  passes, the second in the opposite order (indexed then noindex, then noindex
+  then indexed), so every series is measured both first and second: 12 runs per
   query per configuration. Median and minimum are both reported; the minimum is
-  the more stable statistic here because the frequency scaling only ever makes a
-  run slower.
+  the more stable statistic here because interference only ever makes a run
+  slower.
+
+The order matters, and this is the one methodological correction in this
+document. Measuring one configuration at a time is right for a CPU that drifts
+(thermal throttling, a background job), but at x1 the two schemas are 57.7 MB and
+46.4 MB against Postgres.app's default `shared_buffers = 128 MB`: interleaving
+them block by block evicts both `ingredients` heaps between runs, so both
+configurations pay for the read and q1 - the query whose saving is a few
+milliseconds - loses its signal entirely (17.4 against 17.3 ms in the first
+recording of this experiment). `scale/run_experiment.py` therefore defaults to
+`--protocol warm` (one configuration at a time, order swapped) and keeps the old
+`--protocol alternating` for comparison; §4.1 reports both sets of numbers.
 
 Absolute milliseconds on this machine still move by up to 2x between two runs of
 the same script (five-minute runs, no CPU pinning, Postgres.app defaults). The
@@ -106,85 +117,145 @@ speed-up in brackets, where it differs materially).
 
 | Query | Tier | Rows returned | No indexes | All 4 indexes | Speed-up |
 |---|---|---:|---:|---:|---:|
-| q1 reverse ingredient search | x1 | 10 | 17.30 ms | 17.41 ms | 1.0x (1.05x min) |
-| | x5 | 10 | 78.01 ms | 54.72 ms | 1.4x (1.11x min) |
-| | x20 | 10 | 361.17 ms | 269.76 ms | **1.3x** |
-| q2 multi-condition filter | x1 | 14 | 1.68 ms | 0.60 ms | 2.8x |
-| | x5 | 20 | 6.57 ms | 2.58 ms | 2.5x |
-| | x20 | 20 | 8.14 ms | 3.67 ms | 2.2x |
-| q3 full-text search | x1 | 20 | 429.14 ms | 28.57 ms | **15.0x** |
-| | x5 | 20 | 2,005.89 ms | 98.44 ms | **20.4x** |
-| | x20 | 20 | 5,497.19 ms | 245.33 ms | **22.4x** |
+| q1 reverse ingredient search | x1 | 10 | 9.52 ms | 9.19 ms | 1.0x |
+| | x5 | 10 | 49.28 ms | 33.90 ms | 1.5x (2.9x by minimum) |
+| | x20 | 10 | 360.54 ms | 261.64 ms | **1.4x** |
+| q2 multi-condition filter | x1 | 14 | 0.97 ms | 0.27 ms | 3.6x |
+| | x5 | 20 | 4.36 ms | 1.58 ms | 2.8x |
+| | x20 | 20 | 7.80 ms | 3.72 ms | 2.1x |
+| q3 full-text search | x1 | 20 | 284.86 ms | 12.93 ms | **22.0x** |
+| | x5 | 20 | 1,325.80 ms | 59.93 ms | **22.1x** |
+| | x20 | 20 | 5,332.72 ms | 234.58 ms | **22.7x** |
 
-An earlier run of the same script, on the same machine, gave 12.9/291 ms (x1),
-59.7/1421 ms (x5) and 243.9/5458 ms (x20) for q3 and 264.7/364.0 ms at x20 for
-q1: absolute times moved, plans and ratios did not.
+Spread, for the cells where it matters: at x1 every series is within 10% of its
+median (q1 indexed 9.08-9.89 ms, unindexed 9.42-10.10 ms); at x5 q1's indexed
+series is bimodal (16.5-60.2 ms, two near-equal plans, §4.1); everywhere else the
+max/min ratio is 1.1-1.2. No conclusion in §6 rests on a cell with a wide spread
+except where it says so.
+
+### 4.1 q1 at 10k rows: a plan the planner declines, and why the ratio is unstable
+
+q1 is the only query whose indexed plan is not a foregone conclusion, and the
+only one whose measurement changed when the protocol changed. There are two
+recordings: the alternating one is in the git history of
+`docs/evidence/scale_timings.csv`, the warm one is the committed file. Side by
+side (medians, ms):
+
+| q1 | alternating protocol | warm protocol | plan in the indexed schema |
+|---|---|---|---|
+| x1 indexed | 17.41 | 9.19 | `Hash Join > Seq Scan on ingredients` |
+| x1 unindexed | 17.30 | 9.52 | `Hash Join > Seq Scan on ingredients` |
+| x5 indexed | 54.72 | 33.90 | `Nested Loop > Index Only Scan using idx_ingredients_canonical` |
+| x5 unindexed | 78.01 | 49.28 | `Hash Join > Seq Scan on ingredients` |
+| x20 indexed | 269.76 | 261.64 | `Nested Loop > Index Only Scan using idx_ingredients_canonical` |
+| x20 unindexed | 361.17 | 360.54 | `Hash Join > Seq Scan on ingredients` |
+
+Two separate effects, and only one of them is about the index.
+
+1. **The absolute times at x1 are a buffer-pool artefact of the alternating
+   protocol.** Interleaved, both configurations read 15 MB from disk on every
+   run and both land on ~17 ms; sequential and warm, the same two queries are
+   9.2 and 9.5 ms. At x5 and x20 the heap no longer fits either way, and the two
+   protocols agree to within 10-20% (54.7/49.3, 269.8/261.6).
+
+2. **Even when warm, the planner usually declines q1's index at x1.** The
+   indexed plan recorded at x1 is `Hash Join > Seq Scan on ingredients`: three
+   probes into the covering index would return 4,014 postings, and each posting
+   still needs a primary-key lookup into `recipes`, so the planner prices the
+   index path above one sequential scan of a 15 MB heap plus one hash join. The
+   index is not slower there - it is simply not used. From x5 up it is chosen
+   consistently (`Index Only Scan`, visible in `docs/evidence/scale_plans.txt`)
+   and the ratio settles at 1.4-1.5x.
+
+The bit that makes q1's x1 row untrustworthy as a *point* estimate: the two plans
+are close enough in cost that the choice flips between runs of the *same* build.
+In this recording the planner took the hash join (9.19 ms); twenty minutes later,
+after autovacuum had refreshed the table's row estimates, the same schema produced
+`Index Only Scan` and 2.9-3.2 ms - a 3x difference with no change to the data,
+the indexes or the SQL, and the number `docs/load_verification.md` §6 records as a
+discarded earlier measurement (2.6 vs 8.9 ms). Both outcomes are real. Quote q1 as
+"1.0x when the planner declines the index, ~3x when it takes it, 1.4-1.5x from x5
+up", never as a single ratio.
+
+What is stable across every recording: q3's 22x, q2's 2-4x, the plan changes, and
+q1's *absolute* saving once the index is chosen (15 ms at x5, 99 ms at x20).
 
 ![Median query time with and without the four secondary indexes at x1, x5 and x20](figures/timings.png)
 
 *`docs/figures/timings.png` (and `.svg`), rendered from `docs/evidence/scale_timings.csv`
-by `tools/plot_timings.py`. q1 is a tie at x1 - the `ORDER BY` tie-break, not the
-lookup, dominates there - and only becomes a measurable win at x20, where it removes
-a 293 MB sequential scan. q3 is where the GIN index pays for itself: 429 ms -> 29 ms
-at x1, 5,497 ms -> 245 ms at x20.*
+by `tools/plot_timings.py`. q1 is a tie at x1 because the planner declines its index
+there (§4.1) and becomes a 1.4-1.5x win from x5 up, where it removes a 73-293 MB
+sequential scan. q3 is where the GIN index pays for itself: 285 ms -> 13 ms at x1,
+5,333 ms -> 235 ms at x20.*
 
-Plan shapes (`docs/evidence/scale_plans.txt`) do not change between tiers; only
-q1 changes between configurations:
+Plan shapes (`docs/evidence/scale_plans.txt`) are identical at x1 and x5, except
+for q1, which is the only query whose plan differs between the two
+configurations - and only from x5 up. At x20 the planner adds parallelism to q2:
 
 | Query | No indexes | All 4 indexes |
 |---|---|---|
-| q1 | `Seq Scan on ingredients` (95,912 -> 1,890,743 rows) | `Index Only Scan using idx_ingredients_canonical` (4,014 -> 79,063 rows) |
-| q2 | `Seq Scan on recipes` + heap filter | `Bitmap Index Scan on idx_recipes_veg_gf_time` |
+| q1 | `Hash Join > Seq Scan on ingredients` (95,912 -> 1,890,743 rows) | at x1 the same plan; from x5 up `Nested Loop > Index Only Scan using idx_ingredients_canonical` (19,812 -> 79,063 postings) |
+| q2 | `Seq Scan on recipes` (predicates applied as a filter) | `Bitmap Index Scan on idx_recipes_veg_gf_time` |
 | q3 | `Seq Scan on recipe_search_document` with one `to_tsvector` per row | `Bitmap Index Scan on idx_search_document_fts` |
 | (at x20 only) | | the planner switches to `Gather Merge` over 8 workers for q2 |
 
 ## 5. Where the time goes as the data grows
 
-| Tier | `ingredients` heap | postings for the 3 wanted ingredients | recipes with >=2 matches (q1's `HAVING`) | q1 indexed | us per posting |
-|---|---:|---:|---:|---:|---:|
-| x1 | 15 MB | 4,014 | 426 | 17.4 ms | 4.3 |
-| x5 | 73 MB | 19,812 | 2,079 | 54.7 ms | 2.8 |
-| x20 | 293 MB | 79,063 | 8,305 | 269.8 ms | 3.4 |
+| Tier | `ingredients` heap | postings for the 3 wanted ingredients | recipes with >=2 matches (q1's `HAVING`) | q1 indexed | access path | us per posting |
+|---|---:|---:|---:|---:|---|---:|
+| x1 | 15 MB | 4,014 | 426 | 9.2 ms | `Hash Join` over the heap (§4.1) | - |
+| x5 | 73 MB | 19,812 | 2,079 | 33.9 ms | `Index Only Scan` + PK lookups | 1.7 |
+| x20 | 293 MB | 79,063 | 8,305 | 261.6 ms | `Index Only Scan` + PK lookups | 3.3 |
 
-The postings and the timing grow together (19.7x and 15.5x for 20x the recipes,
-3-4 us per posting throughout). That is the whole story of q1: its cost is set
-by how many ingredient rows the wanted names match, and `LIMIT 10` cannot prune
-anything because the weighted score of every candidate has to be computed before
-the top ten are known.
+Where the planner actually uses the index (x5 and x20) the time grows faster than
+the postings - 4.0x more postings, 7.7x the time, 1.7 to 3.3 us per posting -
+because every posting still needs a primary-key lookup into `recipes`, and at x20
+those 79,063 lookups no longer fit in cache. That is the whole story of q1: its
+cost is set by how many ingredient rows the wanted names match, plus one lookup
+per match, and `LIMIT 10` cannot prune anything because the weighted score of
+every candidate has to be computed before the top ten are known.
 
 The other two queries are bounded by the `LIMIT`, not by the table:
 
 | Tier | q2 indexed | q3 indexed | q3 no index |
 |---|---:|---:|---:|
-| x1 | 0.60 ms | 28.6 ms | 429 ms |
-| x5 | 2.58 ms | 98.4 ms | 2,006 ms |
-| x20 | 3.67 ms | 245.3 ms | 5,497 ms |
+| x1 | 0.27 ms | 12.9 ms | 285 ms |
+| x5 | 1.58 ms | 59.9 ms | 1,326 ms |
+| x20 | 3.72 ms | 234.6 ms | 5,333 ms |
 
-q2 grows 6.1x while the table grows 20x (it reads 20 rows through the index and
-stops), q3 grows 8.6x while the table grows 20x (the GIN bitmap keeps the scan
-proportional to the matching documents rather than to the table), and the
-unindexed q3 grows 12.8x because it pays one `to_tsvector` per row.
+q2 grows 14x while the table grows 20x (it reads 20 rows through the index and
+stops, so what grows is the bitmap over a bigger table, not the result), and q3
+grows 18x indexed and unindexed alike. The GIN index does not change q3's growth
+rate, it changes the constant by 22x: one `to_tsvector` per row is replaced by one
+bitmap over the matching documents. That difference is what makes full-text search
+usable at all beyond the 10k tier.
 
 ## 6. Findings
 
-1. **q3's GIN index is the only one that changes the asymptotics**, and it is
-   the only one that would be unacceptable to ship without: 5.5 s per search at
-   x20 versus 245 ms. It also gets *relatively* better with scale (15x -> 22x),
-   because the cost it removes is per-row work.
-2. **q2's two b-tree indexes hold a stable 2.2-2.8x.** The ratio shrinks with
-   scale while the absolute saving grows (1.1 ms -> 4.5 ms). The partial index
+1. **q3's GIN index is the one index that would be unacceptable to ship without:**
+   5.3 s per search at x20 versus 235 ms, and 285 ms versus 13 ms at x1. Its ratio
+   is stable at 22x across all three tiers, which is the signature of an index that
+   removes per-row work (one `to_tsvector` per row) rather than a scan.
+2. **q2's two b-tree indexes hold a stable 2.1-3.6x.** The ratio shrinks with
+   scale while the absolute saving grows (0.7 ms -> 4.1 ms). The partial index
    holds 153 / 765 / 3,060 rows on the three tiers, so at x20 the planner
    bitmap-scans 1.5% of `recipes` instead of all 200k rows, applies the
    remaining predicates and sorts 20. Both indexes stay, and the x20 plan
    (`Gather Merge` over 8 workers) shows the planner using them in parallel.
-3. **q1's index buys little in ratio but a lot in absolute terms, and the ratio
-   is the noisy one:** 0.99x at x1 (a tie; 1.05x by minimum), 1.4x at x5, 1.3x
-   at x20. What it buys is a full scan of the `ingredients` heap (1.9 M rows,
-   293 MB at x20) removed from the plan, so the absolute saving grows with the
-   data: 0 ms -> 23 ms -> 91 ms. It is still the right index - it is the only
-   way to answer q1 without scanning `ingredients` - but it is not what makes
-   q1 slow, and it never will be, because q1 also has to aggregate the postings
-   it finds. If q1 has to get faster, the fix is upstream of the index:
+3. **q1's index is a plan the planner declines at 10k rows and takes from 50k up.**
+   At x1 the recorded plan for the indexed schema is `Hash Join > Seq Scan on
+   ingredients`: three covering-index probes (4,014 postings) plus one primary-key
+   lookup per posting do not beat one sequential scan of a 15 MB heap, so the
+   index sits unused and the ratio is 1.0x. It is not slower there - it is not
+   read. Re-running `ANALYZE` on an identical build flips that choice, and when it
+   flips the same query runs in 2.7 ms instead of 9.2 (§4.1), which is why this
+   document quotes a range and not a number. From x5 up the index is chosen
+   consistently and is worth 1.4-1.5x, i.e. 15 ms per call at x5 and 99 ms at x20.
+   It stays for three reasons: it is the only access path that avoids scanning
+   `ingredients`, it pays from x5 up, and it costs one index build at load time.
+   But it is not what makes q1 slow, and it never will be, because q1 also has to
+   aggregate the postings it finds. If q1 has to get faster, the fix is upstream
+   of the index:
    - anchor the search on the rarest wanted ingredient (`ingredient_stats` has
      `doc_freq` for exactly this decision): at x20 Cardamom matches 14,088 rows
      against the triple's 79,063, so 5.6x fewer postings are visited and the
@@ -196,8 +267,8 @@ unindexed q3 grows 12.8x because it pays one `to_tsvector` per row.
    - the alternative, a precomputed pair-co-occurrence table, trades a 5x
      reduction in scanned rows for several GB of storage at x20 - not worth it
      for a 270 ms query.
-4. **The derivation step is cheap enough to keep.** 12.4 s to rebuild all four
-   tables at x20, against 44.5 s to load the tier. If the project ever needed
+4. **The derivation step is cheap enough to keep.** 14.3 s to rebuild all four
+   tables at x20, against 35.4 s to load the tier. If the project ever needed
    the tiers in production, the four tables would be materialised once and
    refreshed with the load, not derived per query.
 5. **Part A's scale tiers have a small internal inconsistency, and the audit
@@ -219,9 +290,10 @@ unindexed q3 grows 12.8x because it pays one `to_tsvector` per row.
 createdb -h 127.0.0.1 recipe_scale
 
 # 2. build both configurations of all three tiers and measure
-python3 scale/run_experiment.py                 # ~8 min on a laptop
+python3 scale/run_experiment.py --reps 6        # ~6 min on a laptop, 12 runs/cell
 #    -> docs/evidence/scale_build.csv, scale_timings.csv, scale_plans.txt
 #    a partial run (--tiers large) replaces only the tiers it measures
+#    add --protocol alternating to reproduce section 4.1's other column
 
 # 3. prove the derived tables match Part A's on the tier where both exist
 psql -h 127.0.0.1 -d recipe_scale -c 'DROP SCHEMA IF EXISTS t_base CASCADE; CREATE SCHEMA t_base;'

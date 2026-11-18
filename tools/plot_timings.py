@@ -73,12 +73,15 @@ def main():
     axes[0].legend(frameon=False, fontsize=8, loc="upper left", bbox_to_anchor=(0, 0.98))
     fig.suptitle("Effect of the four secondary indexes at three data volumes",
                  fontsize=12)
-    fig.text(0.5, 0.012,
+    fig.text(0.5, 0.028,
              "Median of 12 runs; both series keep every primary key. Bars start at "
-             "0.4 ms so the log axis can show sub-millisecond queries. "
-             "'tie' = the index does not pay at x1.",
+             "0.4 ms so the log axis can show sub-millisecond queries.",
              ha="center", fontsize=8, color="#555555")
-    fig.tight_layout(rect=(0, 0.045, 1, 0.94))
+    fig.text(0.5, 0.008,
+             "'tie' = ratio under 1.05: at x1 the planner declines q1's index "
+             "altogether (docs/scale_experiment.md 4.1).",
+             ha="center", fontsize=8, color="#555555")
+    fig.tight_layout(rect=(0, 0.06, 1, 0.94))
     for target in TARGETS:
         fig.savefig(target, dpi=200 if target.endswith(".png") else None)
     print("wrote " + ", ".join(TARGETS))

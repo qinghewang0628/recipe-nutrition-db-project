@@ -300,7 +300,9 @@ def render(cols, cons, idx, idxdefs, rows):
         f"Totals: **{len(TABLES)} tables, {len(cols)} columns, "
         f"{sum(len(v) for v in chk.values())} CHECK constraints, "
         f"{sum(1 for c in cons if c[2] == 'f')} foreign keys, "
-        f"{len(idxdefs)} secondary indexes.**",
+        f"{sum(1 for d in idxdefs if d[1].startswith('idx_'))} query indexes "
+        f"and {sum(1 for d in idxdefs if not d[1].startswith('idx_'))} UNIQUE "
+        f"(16 index objects in total with the 11 primary keys).**",
         "",
         "## 1. Tables",
         "",

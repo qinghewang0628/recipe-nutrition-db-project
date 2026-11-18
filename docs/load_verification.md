@@ -105,33 +105,34 @@ tiers, is plotted in `docs/figures/timings.png` (§6 has the x1 numbers).
 ## 6. Timing on the 10k tier (`docs/evidence/timings.csv`)
 
 Two schemas with identical data - `t_small` (all 4 indexes) and `t_small_noidx`
-(same rows, no secondary index, same statistics) - measured in alternating
-blocks, 12 runs per query per configuration. Median of
-`EXPLAIN (ANALYZE)` execution time; both configurations return the same rows
-(`docs/scale_experiment.md` §4 records the plans).
+(same rows, no secondary index, same statistics) - two passes of six runs per
+configuration, the second pass in the opposite order, 12 runs per query per
+configuration. Median of `EXPLAIN (ANALYZE)` execution time; both configurations
+return the same rows (`docs/scale_experiment.md` §4 records the plans).
 
 | Query | No indexes | All 4 indexes | Speed-up | Plan change |
 |---|---:|---:|---:|---|
-| q1 reverse ingredient search | 17.30 ms | 17.41 ms | 1.0x | `Seq Scan on ingredients` (95,912 rows) becomes `Index Only Scan using idx_ingredients_canonical` (1,338 rows per probe, 3 probes) |
-| q2 multi-condition filter | 1.68 ms | 0.60 ms | 2.8x | `Seq Scan on recipes` becomes `Bitmap Index Scan on idx_recipes_veg_gf_time` (496 rows), then `Index Cond: total_time_minutes <= 90` |
-| q3 full-text search | 429.14 ms | 28.57 ms | 15.0x | `Seq Scan on recipe_search_document` with 9,997 `to_tsvector` calls becomes `Bitmap Index Scan on idx_search_document_fts` (415 rows) |
+| q1 reverse ingredient search | 9.52 ms | 9.19 ms | 1.0x | none in this recording: both plans are `Hash Join > Seq Scan on ingredients` (95,912 rows) - see below |
+| q2 multi-condition filter | 0.97 ms | 0.27 ms | 3.6x | `Seq Scan on recipes` becomes `Bitmap Index Scan on idx_recipes_veg_gf_time` (496 rows), then `Index Cond: total_time_minutes <= 90` |
+| q3 full-text search | 284.86 ms | 12.93 ms | 22.0x | `Seq Scan on recipe_search_document` with 9,997 `to_tsvector` calls becomes `Bitmap Index Scan on idx_search_document_fts` (415 rows) |
 
-**Correction.** An earlier version of this table measured the indexed
-configuration first and then dropped the indexes for the second group. That
-reported q1 as 8.850 ms -> 2.644 ms (3.3x), which does not survive a fair
-measurement: on a laptop the second group always runs on a throttled CPU, and
-the x1 `ingredients` heap (15 MB) is small enough to scan. Re-measured with the
-two configurations interleaved, q1 is a tie at x1 and the plan is the only
-visible difference. The index does pay on the bigger tiers (1.4x at x5; at x20,
-269.8 ms indexed against 361.2 ms unindexed) - see `docs/scale_experiment.md`
-finding 3.
+**q1's row is a coin flip between two near-equal plans, not a measurement of the
+index.** At 10k rows the planner prices "three covering-index probes (4,014
+postings) plus one primary-key lookup per posting" against "one sequential scan of
+a 15 MB heap plus a hash join", and the two come out close enough that the choice
+moves: this recording took the hash join (9.19 ms, hence 1.0x), an earlier one
+took the index (2.644 ms against 8.850 ms, 3.3x), and the same schema was measured
+at 2.9-3.2 ms with `Index Only Scan` twenty minutes after this run, once autovacuum
+had refreshed its row estimates. All three numbers are in
+`docs/scale_experiment.md` §4.1, with the plans that produced them. The index is
+never the slower option; whether it is read at all is up to the planner.
 
 Two observations worth carrying into the report:
 
 - The 10k tier is small enough that q1 and q2 are already fast without any
-  index (17.3 ms and 1.7 ms). The indexes reduce the number of rows *read*; they
+  index (9.5 ms and 1.0 ms). The indexes reduce the number of rows *read*; they
   do not remove work that grows with the table - except for q3, where the
-  unindexed cost is one `to_tsvector` per row (429 ms) and only the GIN index
+  unindexed cost is one `to_tsvector` per row (285 ms) and only the GIN index
   removes it.
 - Both `recipes` indexes are needed, and each is chosen for a different filter
   shape. With the vegetarian + gluten-free filter supplied the planner picks
@@ -177,8 +178,9 @@ q3, with indexes:
 
 - These numbers describe the 10k tier only. The 50k (x5) and 200k (x20) tiers are
   measured separately in `docs/scale_experiment.md`, which is where the
-  index/scale interaction actually shows up (q1 is a tie at x1 and only 1.3-1.4x
-  at x5/x20, q3 goes from 15x to 22x).
+  index/scale interaction actually shows up (q1 is 1.4-1.5x at x5/x20 and its x1
+  ratio depends on whether the planner takes the index at all - see that
+  document's §4.1; q3 holds 22x at every tier).
 - The timings were taken on `recipe_scale`'s `t_small`, not on `recipe_db`,
   because the comparison needs two copies of the same data and `recipe_db` is
   the deliverable. The two are the same data: `part_a/data/scales/small/*.csv`
