@@ -188,8 +188,8 @@ q1's *absolute* saving once the index is chosen (15 ms at x5, 99 ms at x20).
 ![Median query time with and without the four secondary indexes at x1, x5 and x20](figures/timings.png)
 
 *`docs/figures/timings.png` (and `.svg`), rendered from `docs/evidence/scale_timings.csv`
-by `tools/plot_timings.py`. q1 is a tie at x1 because the planner declines its index
-there (§4.1) and becomes a 1.4-1.5x win from x5 up, where it removes a 73-293 MB
+by `tools/plot_timings.py`. q1 shows no gain at x1 because the planner declines its
+index there (§4.1) and becomes a 1.4-1.5x win from x5 up, where it removes a 73-293 MB
 sequential scan. q3 is where the GIN index pays for itself: 285 ms -> 13 ms at x1,
 5,333 ms -> 235 ms at x20.*
 

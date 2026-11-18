@@ -52,7 +52,7 @@ objects (11 primary keys, 4 query indexes, 1 UNIQUE constraint index).
 | 2 | *(optional)* Build from nothing | `bash demo/build_fresh_db.sh` | `0.03-0.04 s` schema, `1.8-1.9 s` load, `1.2 s` index, `recipes 9997 / ingredients 95912 / index_objects 16` | "The database is not a magic artifact: schema, then COPY of the cleaned CSVs, then the indexes - three seconds on this laptop." | 40 s |
 | 3 | Schema tour | `psql -X -h 127.0.0.1 -d recipe_db -f demo/tour.sql` (sections 1-2) | table sizes, exact counts, then `\d+ recipe_allergens` with its PK, two CHECKs and a deferred FK, then the four secondary indexes | "Constraints live in the database, not in the ETL: this table cannot hold a row whose allergen count disagrees with its booleans." | 60 s |
 | 4 | The three queries | same file, section 3 | three result sets and per-statement `Time:` lines | "q1 returns 10 recipes for three ingredients, q2 14 recipes under the filter, q3 20 recipes ranked by text relevance with a highlighted snippet." | 90 s |
-| 5 | Index on vs index off | `python3 demo/index_experiment.py` | 6 lines: median + scan node per configuration | "Same SQL, indexes switched off: q3 goes from 15 ms to 290 ms, q2 from 0.4 to 3.9 ms. This is what the report's index table is about." | 60 s |
+| 5 | Index on vs index off | `python3 demo/index_experiment.py` | 6 lines: median + scan node per configuration | "Same SQL, every index access path switched off: q3 goes from 14 ms to 310 ms, q2 from 0.4 to 4.2 ms. This is what the report's index table is about." | 60 s |
 | 6 | Integrity and refusals | same file, sections 4-5 *(see below)* | `0` mismatched rows, then two `ERROR: ... violates check constraint` lines, then the untouched row | "Two deliberately bad updates are rejected by the schema, and the row is unchanged - the demo cannot corrupt the database." | 40 s |
 
 Total: about 4.5 minutes with shot 2, 3.5 without it.
@@ -107,17 +107,21 @@ ERROR:  new row for relation "recipes" violates check constraint "total_time_is_
 ERROR:  new row for relation "recipes" violates check constraint "recipes_spice_level_check"
 ```
 
-Shot 5 - medians of five runs after one warm-up (2026-11-18, idle laptop):
+Shot 5 - medians of five runs after one warm-up (2026-11-18, idle laptop, last
+run of four):
 
 | Query | Index access paths on | All index scans off | Ratio | Plan when off |
 |---|---:|---:|---:|---|
-| q1 | 2.94 ms | 9.51 ms | 3.2x | `Seq Scan on ingredients` |
-| q2 | 0.38 ms | 3.85 ms | 10.1x | `Seq Scan on recipes` |
-| q3 | 14.86 ms | 290.36 ms | 19.5x | `Seq Scan on recipe_search_document` |
+| q1 | 3.81 ms | 16.71 ms | 4.4x | `Seq Scan on ingredients` |
+| q2 | 0.39 ms | 4.18 ms | 10.7x | `Seq Scan on recipes` |
+| q3 | 13.58 ms | 309.58 ms | 22.8x | `Seq Scan on recipe_search_document` |
 
-Read the ratios as "3-5x, 10-12x, about 20x": across three recordings of this
-same script on the same laptop the three numbers came out 3.2-4.7x, 10.1-11.6x
-and 19.5-22.4x. The plan column is the stable part.
+Read the ratios as "3-5x, 10-12x, 20-23x": across four recordings of this same
+script on the same laptop the three numbers came out 3.2-4.7x, 10.1-11.6x and
+19.5-22.8x, and the absolute times moved by up to 1.8x (q1's unindexed series has
+been as low as 9.5 ms and as high as 16.7 ms). The plan column is the stable
+part, which is why the video should say the plan and the order of magnitude, not
+the decimal.
 
 ## 4. Why these numbers are not the numbers in the report
 
@@ -128,8 +132,8 @@ They measure different things, and the video must not imply otherwise.
   rolled back. Nothing is dropped, so it is safe on `recipe_db` - but it is a
   harsher condition than "the database has no secondary indexes", because the
   primary-key lookups go too. That is why q1 shows 3-5x here.
-- **The report measures x1 / x5 / x20 on two real schemas**, one with the five
-  secondary indexes and one without them, `EXPLAIN (ANALYZE)` medians of 12 runs
+- **The report measures x1 / x5 / x20 on two real schemas**, one with the four
+  query indexes and one without them, `EXPLAIN (ANALYZE)` medians of 12 runs
   (`docs/evidence/scale_timings.csv`, discussed in `docs/scale_experiment.md`
   §4-§6). Its x1 row reads 9.52 ms without indexes against 9.19 ms with them.
 - **q1 is where the two disagree, on purpose.** Shot 5 takes the index away *and*
@@ -159,17 +163,17 @@ schema. Quote the plan change and the ratio.
 >
 > **(2) 0:30-1:10, optional** "To show it is reproducible rather than a dump
 > someone handed us: create an empty database, apply the schema, copy the eleven
-> CSVs, build the five indexes. Three seconds. Nine thousand nine hundred
-> ninety-seven recipes, ninety-five thousand ingredient lines, sixteen index
-> objects."
+> CSVs, build the four indexes the queries need. Three seconds. Nine thousand
+> nine hundred and ninety-seven recipes, ninety-five thousand ingredient lines,
+> sixteen index objects."
 >
 > **(3) 1:10-2:10** "The schema is where the rules live. This table has thirteen
 > columns, a primary key, two CHECK constraints and a deferred foreign key: it
 > cannot hold a row whose allergen count disagrees with its own booleans, and it
 > cannot reference a recipe that does not exist. The four secondary indexes are
-> the ones the queries need - two for the filtering query, one covering index
-> for the reverse ingredient search, one partial index for the vegetarian and
-> gluten-free case, one GIN index for full-text search."
+> the ones the queries need - two for the filtering query, a composite one and a
+> partial one, a covering index for the reverse ingredient search, and a GIN
+> index for full-text search."
 >
 > **(4) 2:10-3:40** "Three queries, which is the whole query interface of this
 > project. The first takes a list of ingredients and returns recipes that use at
@@ -179,14 +183,15 @@ schema. Quote the plan change and the ratio.
 > twenty rows, ranked, with a highlighted snippet for the UI."
 >
 > **(5) 3:40-4:40** "Now the experiment behind the index table. Same SQL, same
-> data, indexes disabled: the full-text search goes from fifteen milliseconds
-> to two hundred and ninety, the filter query from four tenths of a millisecond
-> to nearly four. About twenty times and about ten times. The reverse ingredient
-> search is the honest exception - at ten thousand recipes the planner often
-> declines its index and scans the heap instead, so the query is either three
-> milliseconds or nine depending on the plan, because its cost is the
-> aggregation, not the scan. From fifty thousand recipes up it is chosen and it
-> pays."
+> data, every index access path switched off: the full-text search goes from
+> fourteen milliseconds to three hundred, the filter query from four tenths of a
+> millisecond to four. About twenty times and about ten times. The reverse
+> ingredient search is the honest exception: with the index paths gone it reads
+> sixteen milliseconds of heap, and in the report's comparison, where both
+> schemas are free to choose, the same query lands at about nine milliseconds
+> either way - at ten thousand recipes the planner often declines the index and
+> scans instead, because what costs time there is the aggregation, not the scan.
+> From fifty thousand recipes up the index is chosen and it pays, 1.4x."
 >
 > **(6) 4:40-5:20** "Two integrity checks: every recipe's ingredient counter
 > agrees with its rows, every allergen counter agrees with its booleans, and the
@@ -195,8 +200,8 @@ schema. Quote the plan change and the ratio.
 > these updates are rejected, and the row is untouched."
 
 Chinese delivery: keep the same order and the same three numbers (three seconds
-to rebuild, q3 15 -> 290 ms, q1 "depends on the plan: 3 ms or 9 ms at 10k, worth
-1.5x from 50k up").
+to rebuild, q3 14 -> 300 ms, q1 "depends on the plan: about 9 ms at 10k either
+way, worth 1.4x from 50k up").
 
 ## 6. Failure modes, pre-empted
 
@@ -212,7 +217,8 @@ to rebuild, q3 15 -> 290 ms, q1 "depends on the plan: 3 ms or 9 ms at 10k, worth
 **Do not, on camera or off:** `DROP INDEX` / `DROP TABLE` on `recipe_db` (the
 report's timings were measured against that schema; recreating the indexes takes
 1.1 s, but every published number would need a re-run), and do not try to
-demonstrate the x20 tier live - it is a 2 GB rebuild and q3 takes 5.5 s per call.
+demonstrate the x20 tier live - it is a 2 GB rebuild (both configurations,
+1,137 MB + 929 MB) and q3 takes 5.3 s per call.
 
 **Do not show:** the non-distributable dataset files (`dataset/`,
 `archive-datasets/` are copyright-excluded from the submission), other people's
