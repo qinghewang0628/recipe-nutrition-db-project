@@ -128,10 +128,12 @@ speed-up in brackets, where it differs materially).
 | | x20 | 20 | 5,332.72 ms | 234.58 ms | **22.7x** |
 
 Spread, for the cells where it matters: at x1 every series is within 10% of its
-median (q1 indexed 9.08-9.89 ms, unindexed 9.42-10.10 ms); at x5 q1's indexed
-series is bimodal (16.5-60.2 ms, two near-equal plans, §4.1); everywhere else the
-max/min ratio is 1.1-1.2. No conclusion in §6 rests on a cell with a wide spread
-except where it says so.
+median (q1 indexed 9.08-9.89 ms, unindexed 9.42-10.10 ms). At x5 q1's indexed
+series is bimodal - 16.5-60.2 ms, the two plans §4.1 describes - and it is
+the only cell whose spread moves its own ratio (the table quotes the conservative
+1.5x median; the minimum-based 2.9x is what the index does on the runs where the
+planner takes it). Everywhere else max/min is 1.05-1.5, mostly under 1.25, so no
+conclusion in §6 rests on a cell with a wide spread except where it says so.
 
 ### 4.1 q1 at 10k rows: a plan the planner declines, and why the ratio is unstable
 
@@ -155,8 +157,11 @@ Two separate effects, and only one of them is about the index.
 1. **The absolute times at x1 are a buffer-pool artefact of the alternating
    protocol.** Interleaved, both configurations read 15 MB from disk on every
    run and both land on ~17 ms; sequential and warm, the same two queries are
-   9.2 and 9.5 ms. At x5 and x20 the heap no longer fits either way, and the two
-   protocols agree to within 10-20% (54.7/49.3, 269.8/261.6).
+   9.2 and 9.5 ms. At x20 the heap no longer fits either way and the two
+   protocols agree to within 3% (269.8 vs 261.6 indexed, 361.2 vs 360.5
+   unindexed). At x5 they do not (54.7 vs 33.9, 78.0 vs 49.3): that is the tier
+   where the machine's own drift and q1's two plans are both visible, and it is
+   why the results table quotes x5's 1.5x median rather than its 2.9x minimum.
 
 2. **Even when warm, the planner usually declines q1's index at x1.** The
    indexed plan recorded at x1 is `Hash Join > Seq Scan on ingredients`: three
@@ -237,18 +242,20 @@ usable at all beyond the 10k tier.
    is stable at 22x across all three tiers, which is the signature of an index that
    removes per-row work (one `to_tsvector` per row) rather than a scan.
 2. **q2's two b-tree indexes hold a stable 2.1-3.6x.** The ratio shrinks with
-   scale while the absolute saving grows (0.7 ms -> 4.1 ms). The partial index
-   holds 153 / 765 / 3,060 rows on the three tiers, so at x20 the planner
-   bitmap-scans 1.5% of `recipes` instead of all 200k rows, applies the
-   remaining predicates and sorts 20. Both indexes stay, and the x20 plan
-   (`Gather Merge` over 8 workers) shows the planner using them in parallel.
+   scale while the absolute saving grows (0.7 ms -> 4.1 ms). The partial index's
+   predicate covers 1,746 of the 9,997 recipes at x1 (17.5%), and the `<= 90
+   minutes` bound narrows that to 496 index entries, of which 14 survive the
+   remaining predicates - so the planner bitmap-scans a sixth of `recipes` and
+   filters on the heap, instead of reading every row as it does without the
+   index. Both indexes stay, and the x20 plan (`Gather Merge` over 8 workers)
+   shows the planner using them in parallel.
 3. **q1's index is a plan the planner declines at 10k rows and takes from 50k up.**
    At x1 the recorded plan for the indexed schema is `Hash Join > Seq Scan on
    ingredients`: three covering-index probes (4,014 postings) plus one primary-key
    lookup per posting do not beat one sequential scan of a 15 MB heap, so the
    index sits unused and the ratio is 1.0x. It is not slower there - it is not
    read. Re-running `ANALYZE` on an identical build flips that choice, and when it
-   flips the same query runs in 2.7 ms instead of 9.2 (§4.1), which is why this
+   flips the same query runs in 2.9-3.2 ms instead of 9.2 (§4.1), which is why this
    document quotes a range and not a number. From x5 up the index is chosen
    consistently and is worth 1.4-1.5x, i.e. 15 ms per call at x5 and 99 ms at x20.
    It stays for three reasons: it is the only access path that avoids scanning
