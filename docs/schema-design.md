@@ -216,7 +216,7 @@ that the constraints can actually enforce.
 
 | Index | Query | One-line reason |
 |---|---|---|
-| `idx_ingredients_canonical` | q1 | q1 enters through the ingredient dimension; `INCLUDE (recipe_id)` keeps the lookup index-only. It stops reading a 293 MB heap at x20, which saves 91 ms per call (1.3×) there; at x1 the heap is small enough to scan and it is a tie |
+| `idx_ingredients_canonical` | q1 | q1 enters through the ingredient dimension; `INCLUDE (recipe_id)` keeps the lookup index-only. It stops reading a 293 MB heap at x20, which saves about 99 ms per call (1.4x) there; at x1 the heap is small enough to scan that the planner sometimes declines the index altogether, so the x1 ratio is 1-3x depending on the plan it picks (`docs/scale_experiment.md` §4.1) |
 | `idx_recipes_cuisine_category_time` | q2 | the two equality filters must lead, the time range follows, display columns ride along in `INCLUDE` |
 | `idx_recipes_veg_gf_time` | q2 | the dietary filter matches ~17% of recipes, so a partial index stores only those rows, already ordered by time |
 | `idx_search_document_fts` | q3 | `@@` lookups are what GIN exists for; the indexed expression must be repeated verbatim in the query or the index is ignored |
