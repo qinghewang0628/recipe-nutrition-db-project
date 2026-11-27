@@ -136,6 +136,7 @@ What this means for the API layer:
 | Schema, keys, indexes, dictionary | `docs/schema-design.md`, `docs/data_dictionary.md` |
 | Figures | `docs/figures/er-diagram.{png,svg}`, `timings.{png,svg}` |
 | The demo video's database segment | `demo/tour.sql`, `demo/index_experiment.py`, `demo/build_fresh_db.sh`, plan and expected output in `docs/demo_runbook.md` |
+| The chapter's own tables and figures | `report--partB.docx`, `report--partB-zh.docx`, regenerated from the CSVs above by `tools/build_part_b_report.py`; `tools/check_part_b_report.py` re-checks that the layout still matches Part A's chapter |
 
 The two `docs/figures/timings.*` files and `docs/data_dictionary.md` are
 generated, not typed: `python3 tools/plot_timings.py` (reads
