@@ -5,16 +5,16 @@ Why this exists
 ---------------
 Part A publishes 7 CSVs per scale tier (recipes, ingredients, nutrition, steps,
 cuisines, recipe_allergens, ingredient_stats) and only the 10k tier gets the
-other 4 tables. scale/derive_missing_tables.sql rebuilds those 4 from the 7 with
-Part A's own rules, so the *same* sql/schema.sql, sql/index.sql and
-sql/queries.sql run unmodified on every tier.
+other 4 tables. scale_part_b/derive_missing_tables.sql rebuilds those 4 from the 7 with
+Part A's own rules, so the *same* sql_part_b/schema.sql, sql_part_b/index.sql and
+sql_part_b/queries.sql run unmodified on every tier.
 
 Measurement protocol
 --------------------
 Dropping the indexes between two runs biases the result on a laptop: the first
 group runs on a cold CPU and the second group after the CPU has been throttled,
 so "no index" always looks slower. The script therefore builds every tier twice,
-`t_<tier>` (shipping configuration, sql/index.sql applied) and
+`t_<tier>` (shipping configuration, sql_part_b/index.sql applied) and
 `t_<tier>_noidx` (same data, no secondary indexes, ANALYZEd), and measures them
 under one of two protocols:
 
@@ -32,9 +32,9 @@ under one of two protocols:
 Reported figures are the median and the minimum over all runs of the protocol.
 
 Usage (from the repository root):
-    python3 scale/run_experiment.py                  # small medium large
-    python3 scale/run_experiment.py --tiers medium --reps 6 --blocks 3
-    python3 scale/run_experiment.py --skip-noindex   # indexed configuration only
+    python3 scale_part_b/run_experiment.py                  # small medium large
+    python3 scale_part_b/run_experiment.py --tiers medium --reps 6 --blocks 3
+    python3 scale_part_b/run_experiment.py --skip-noindex   # indexed configuration only
 
 It rebuilds the t_<tier>* schemas in the target database, so point it at a
 scratch database - never at recipe_db, which holds the verified 10k build.
@@ -100,12 +100,12 @@ def statement_list(path: Path) -> list[str]:
 
 
 def analyze_statements() -> list[str]:
-    """The per-table ANALYZE calls at the end of sql/index.sql.
+    """The per-table ANALYZE calls at the end of sql_part_b/index.sql.
 
     The no-index schema needs the same statistics as the indexed one, otherwise
     the two plans cannot be compared; only the CREATE INDEX lines are skipped.
     """
-    return [l.strip() for l in (ROOT / "sql" / "index.sql").read_text(encoding="utf-8").splitlines()
+    return [l.strip() for l in (ROOT / "sql_part_b" / "index.sql").read_text(encoding="utf-8").splitlines()
             if l.strip().upper().startswith("ANALYZE ")]
 
 
@@ -157,14 +157,14 @@ def build_tier(tier: str, database: str, with_indexes: bool) -> dict:
                     f"DROP SCHEMA IF EXISTS {schema} CASCADE; CREATE SCHEMA {schema};"])
 
     steps: dict[str, float] = {}
-    steps["schema_s"], _ = run_file(schema, database, ROOT / "sql" / "schema.sql")
+    steps["schema_s"], _ = run_file(schema, database, ROOT / "sql_part_b" / "schema.sql")
     steps["master_s"], _ = run_file(schema, database,
-                                    ROOT / "scale" / "load_ingredient_master.sql", cwd=PART_A)
+                                    ROOT / "scale_part_b" / "load_ingredient_master.sql", cwd=PART_A)
     steps["load_s"], _ = run_file(schema, database, PART_A / "sql" / f"load_{tier}.sql", cwd=PART_A)
     steps["derive_s"], out = run_file(schema, database,
-                                      ROOT / "scale" / "derive_missing_tables.sql", cwd=PART_A)
+                                      ROOT / "scale_part_b" / "derive_missing_tables.sql", cwd=PART_A)
     if with_indexes:
-        steps["index_s"], _ = run_file(schema, database, ROOT / "sql" / "index.sql")
+        steps["index_s"], _ = run_file(schema, database, ROOT / "sql_part_b" / "index.sql")
     else:
         start = time.perf_counter()
         run_psql(schema, ["-d", database, "-q", "-c", "\n".join(analyze_statements())])
@@ -240,9 +240,9 @@ def main() -> None:
     EVIDENCE.mkdir(parents=True, exist_ok=True)
     if args.protocol == "warm":
         args.blocks = 2          # one pass per order; more would be wasted time
-    stmts = statement_list(ROOT / "sql" / "queries.sql")
+    stmts = statement_list(ROOT / "sql_part_b" / "queries.sql")
     if len(stmts) != 3:
-        sys.exit(f"expected 3 statements in sql/queries.sql, found {len(stmts)}")
+        sys.exit(f"expected 3 statements in sql_part_b/queries.sql, found {len(stmts)}")
 
     build_rows: list[dict] = []
     timing_rows: list[dict] = []

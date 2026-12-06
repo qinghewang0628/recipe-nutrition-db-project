@@ -9,7 +9,7 @@
 -- transaction, which is earlier than the derivation step.
 --
 -- Run from part_a/ (the \copy path is relative):
---   PGOPTIONS='--search_path=t_large' psql -d recipe_scale -f ../scale/load_ingredient_master.sql
+--   PGOPTIONS='--search_path=t_large' psql -d recipe_scale -f ../scale_part_b/load_ingredient_master.sql
 -- ===========================================================================
 \set ON_ERROR_STOP on
 \copy ingredient_master FROM 'data/clean/ingredient_master.csv' WITH (FORMAT csv, HEADER true, ENCODING 'UTF8')

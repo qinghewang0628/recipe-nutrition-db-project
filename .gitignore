@@ -18,8 +18,8 @@ part_a/data/raw/*.csv
 part_a/data/mappings/*.csv
 docs/backend-baseline/
 integration-rerun/
-frontend/test-results/
-frontend/playwright-report/
+frontend_part_d/test-results/
+frontend_part_d/playwright-report/
 .DS_Store
 Thumbs.db
 # Local-only working files: raw course CSVs, the source-code archive and notes.

@@ -136,7 +136,7 @@ erDiagram
 
 Cardinalities: `||--o{` is one-to-zero-or-many, `||--||` is exactly one-to-one.
 All eleven tables appear with their key attributes (the full column list is
-`sql/schema.sql`; the diagram keeps only what a reader needs to follow a join).
+`sql_part_b/schema.sql`; the diagram keeps only what a reader needs to follow a join).
 The two links to `ingredient_master` are why q1 can weight a match without
 touching the 95,912-row fact table twice.
 

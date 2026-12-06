@@ -2,8 +2,8 @@
 -- The three core retrieval queries (Part B, q1 / q2 / q3)
 --
 -- Every query is self-contained and runnable as-is with psql:
---     psql -h 127.0.0.1 -d recipe_db -f sql/queries.sql
---     psql -h 127.0.0.1 -d recipe_db -c "$(sed -n '/-- q1/,/-- q2/p' sql/queries.sql | head -n -1)"
+--     psql -h 127.0.0.1 -d recipe_db -f sql_part_b/queries.sql
+--     psql -h 127.0.0.1 -d recipe_db -c "$(sed -n '/-- q1/,/-- q2/p' sql_part_b/queries.sql | head -n -1)"
 --
 -- Parameters live in a one-row literal block inside the statement (a `WITH input`
 -- CTE for q1/q3, a FROM subquery for q2 - see point 4 in the q2 header for why),

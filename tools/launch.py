@@ -13,7 +13,7 @@ def main():
     action = parser.parse_args().action
     env_file = ROOT / ".recipe-local.env"
     if action == "up":
-        for rel in ("part_a/data/clean/recipes.csv", "part_a/data/mappings/ingredient_synonyms.csv", "frontend/dist/index.html"):
+        for rel in ("part_a/data/clean/recipes.csv", "part_a/data/mappings/ingredient_synonyms.csv", "frontend_part_d/dist/index.html"):
             if not (ROOT / rel).is_file():
                 raise SystemExit("Missing " + rel + ". Follow Data preparation and frontend build in the README.")
         if not env_file.exists():

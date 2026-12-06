@@ -2,7 +2,7 @@
 
 > Generated from the live catalogue by `tools/gen_data_dictionary.py` - do not edit by hand.
 > Regenerate with `python3 tools/gen_data_dictionary.py`; it fails if a column has no
-> curated description, so the text below cannot silently drift from `sql/schema.sql`.
+> curated description, so the text below cannot silently drift from `sql_part_b/schema.sql`.
 >
 > This is the *physical* companion to `part_a/docs/data_dictionary.md`, which documents the
 > *logical* side of each source column (domain, provenance, transform). Here the question is

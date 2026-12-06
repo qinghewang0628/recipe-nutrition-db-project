@@ -23,7 +23,7 @@ ALL_CHECKS_PASS=True
 
 # "drawn" is the number of attributes shown in the diagram, not the number of
 # columns in the table: the diagram deliberately shows only the columns a reader
-# needs to follow a join or a filter, the full list is sql/schema.sql.
+# needs to follow a join or a filter, the full list is sql_part_b/schema.sql.
 #
 # Before the fix recorded here, five tables (cuisines, cuisine_category, steps,
 # nutrition, recipe_dietary_audit) appeared only as endpoints of a relationship

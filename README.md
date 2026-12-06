@@ -9,18 +9,19 @@ The merged project report is [report/Smart-Recipe-and-Nutrition-Retrieval-System
 The tree is grouped by the four parts of the system: A prepares the data, B owns
 the database, C wraps it in a service, D draws the client. `tools/` and
 `.github/` are shared by all four, and the raw course CSVs stay outside the
-repository.
+repository. Three top-level directories carry their owning part in the name:
+`sql_part_b/`, `scale_part_b/` and `frontend_part_d/`.
 
 | Part | Path | What is in it |
 |---|---|---|
-| A — data | `part_a/` | Cleaning package: `etl/` pipeline, `sql/load_*.sql` COPY loaders, `tests/`, `docs/` (rules, provenance, profiles), `report/` chapter. Everything under `data/` is generated locally and not committed. |
-| B — database | `sql/` | `schema.sql` (11 tables, 125 columns, 10 FKs, 56 CHECKs), `index.sql` (4 secondary indexes, ends with `ANALYZE`), `queries.sql` (q1-q3, runnable as-is). |
-| B — database | `scale/` | `derive_missing_tables.sql`, `load_ingredient_master.sql`, `check_equivalence.sql`, `run_experiment.py` - the x1/x5/x20 benchmark. |
+| A — data | `part_a/` | Cleaning package: `etl/` pipeline, `part_a/sql/load_*.sql` COPY loaders, `tests/`, `docs/` (rules, provenance, profiles), `report/` chapter. Everything under `data/` is generated locally and not committed. |
+| B — database | `sql_part_b/` | `schema.sql` (11 tables, 125 columns, 10 FKs, 56 CHECKs), `index.sql` (4 secondary indexes, ends with `ANALYZE`), `queries.sql` (q1-q3, runnable as-is). |
+| B — database | `scale_part_b/` | `derive_missing_tables.sql`, `load_ingredient_master.sql`, `check_equivalence.sql`, `run_experiment.py` - the x1/x5/x20 benchmark. |
 | B — database | `docs/` | `HANDOFF.md` (what C and D need from B), `schema-design.md` (ER + 3NF), `data_dictionary.md` (physical dictionary), `load_verification.md`, `scale_experiment.md`, `dataset_assessment.md`. |
 | B — database | `docs/evidence/` | Raw psql output and CSVs behind every number quoted in the documents above. |
 | B — database | `docs/figures/` | `er-diagram.png` / `.svg` and `timings.png` / `.svg`, both produced by scripts in `tools/`. |
-| C — service | `part_c/` | FastAPI service: `app.py`, `search.py`, `business.py`, `response.py`, `inputs.py`, `db.py`, SQL under `sql/`, unit tests, Dockerfile and Compose files. See [API notes](part_c/API.md). |
-| D — client | `frontend/` | Vite + React + TypeScript client: `src/` (four pages), Playwright scenarios in `tests/`, prebuilt bundle in `dist/`. |
+| C — service | `part_c/` | FastAPI service: `app.py`, `search.py`, `business.py`, `response.py`, `inputs.py`, `db.py`, SQL under `part_c/sql/`, unit tests, Dockerfile and Compose files. See [API notes](part_c/API.md). |
+| D — client | `frontend_part_d/` | Vite + React + TypeScript client: `src/` (four pages), Playwright scenarios in `tests/`, prebuilt bundle in `dist/`. |
 | D — client | `docs/integration/` | Cross-layer record: API and browser JSON results, screenshots of the five screens. |
 | A–D | `report/` | The merged group report, one 18-page PDF: group and contributions, data engineering, technical design, database design, evaluation, challenges, references, deliverable links and the four-page application. |
 | shared | `tools/` | Generators and helpers: `gen_data_dictionary.py`, `plot_timings.py`, `gen_er_diagram.py`, `prepare_data.py`, `launch.py`, `check_frontend_api.py`. |
@@ -31,11 +32,11 @@ repository.
 
 | What to inspect | Files to start with |
 |---|---|
-| Database design and retrieval | [PostgreSQL schema](sql/schema.sql), [indexes](sql/index.sql), [three reference queries](sql/queries.sql), [ER diagram](docs/figures/er-diagram.png) |
+| Database design and retrieval | [PostgreSQL schema](sql_part_b/schema.sql), [indexes](sql_part_b/index.sql), [three reference queries](sql_part_b/queries.sql), [ER diagram](docs/figures/er-diagram.png) |
 | Data preparation and performance experiments | [Rebuild the course data](tools/prepare_data.py), [cleaning implementation](part_a/etl/clean.py), [generate the three data sizes](part_a/etl/scale.py), [benchmark instructions](docs/scale_experiment.md) |
 | Backend | [FastAPI entry point](part_c/app.py), [search handlers](part_c/search.py), [nutrition, cost and shopping rules](part_c/business.py) |
-| Four frontend pages | [Recipe search](frontend/src/Search.tsx), [recipe details](frontend/src/Detail.tsx), [meal planner and shopping list](frontend/src/Lists.tsx) |
-| Tests and observed results | [Data tests](part_a/tests/), [backend tests](part_c/test_business.py), [HTTP acceptance suite](part_c/verify_http.py), [browser tests](frontend/tests/flow.spec.ts), [integration record and screenshots](docs/integration/README.md) |
+| Four frontend pages | [Recipe search](frontend_part_d/src/Search.tsx), [recipe details](frontend_part_d/src/Detail.tsx), [meal planner and shopping list](frontend_part_d/src/Lists.tsx) |
+| Tests and observed results | [Data tests](part_a/tests/), [backend tests](part_c/test_business.py), [HTTP acceptance suite](part_c/verify_http.py), [browser tests](frontend_part_d/tests/flow.spec.ts), [integration record and screenshots](docs/integration/README.md) |
 
 ## Verify a fresh checkout without the course data
 
@@ -51,7 +52,7 @@ cd ..
 To check that the four pages compile, install Node.js 22 with npm and run the following from the root. The first installation needs access to the npm registry.
 
 ```shell
-cd frontend
+cd frontend_part_d
 npm ci
 npm run build
 cd ..
@@ -111,9 +112,9 @@ A/B/C's original database and API behavior, D's extensions, and the browser resu
 | Area | Contents |
 |---|---|
 | `part_a/` | Member A's cleaning, canonicalization, dietary and allergen mappings, data profiles, SQL loaders and tests. See [data provenance](part_a/docs/data_sources_and_license.md). |
-| `sql/`, `scale/`, `docs/` | Member B's PostgreSQL schema, indexes, queries, ER diagram, scale experiments and query plans. See [schema design](docs/schema-design.md) and the [handoff](docs/HANDOFF.md). |
+| `sql_part_b/`, `scale_part_b/`, `docs/` | Member B's PostgreSQL schema, indexes, queries, ER diagram, scale experiments and query plans. See [schema design](docs/schema-design.md) and the [handoff](docs/HANDOFF.md). |
 | `part_c/` | Member C's FastAPI service, business rules, validation, PostgreSQL driver and Compose setup. [Baseline API](part_c/API.md). |
-| `frontend/`, `docs/integration/` | Member D's React + TypeScript client, Vite build, shared pantry/meal selections, CSS, browser tests and the cross-layer record. |
+| `frontend_part_d/`, `docs/integration/` | Member D's React + TypeScript client, Vite build, shared pantry/meal selections, CSS, browser tests and the cross-layer record. |
 | `report/` | The merged report the group submits, written by all four members and read against `docs/evidence/`. |
 | `tools/` | Data preparation, local launch helpers, document and figure generators, cross-layer checks. |
 
@@ -128,31 +129,31 @@ needs the API or the frontend.
 
 ```bash
 createdb -h 127.0.0.1 recipe_db
-psql -h 127.0.0.1 -d recipe_db -v ON_ERROR_STOP=1 -f sql/schema.sql
+psql -h 127.0.0.1 -d recipe_db -v ON_ERROR_STOP=1 -f sql_part_b/schema.sql
 
 cd part_a                                   # the \copy paths are relative to CWD
 psql -h 127.0.0.1 -d recipe_db -v ON_ERROR_STOP=1 -f sql/load_clean.sql
 cd ..
 
-psql -h 127.0.0.1 -d recipe_db -v ON_ERROR_STOP=1 -f sql/index.sql   # after the load
+psql -h 127.0.0.1 -d recipe_db -v ON_ERROR_STOP=1 -f sql_part_b/index.sql   # after the load
 ```
 
 `part_a/sql/load_*.sql` copies `recipes` before `cuisines`, so every foreign key
-in `sql/schema.sql` is declared `DEFERRABLE INITIALLY DEFERRED`; the loader wraps
+in `sql_part_b/schema.sql` is declared `DEFERRABLE INITIALLY DEFERRED`; the loader wraps
 its `\copy` calls in one transaction and the constraints are checked at `COMMIT`.
-`sql/index.sql` runs last because the composite index is cheaper to build in bulk
+`sql_part_b/index.sql` runs last because the composite index is cheaper to build in bulk
 and because its closing `ANALYZE` is what gives the planner statistics - without
 it q2 does not switch to the narrow partial index.
 
 ### The three core queries
 
-`sql/queries.sql` holds q1 (reverse ingredient search), q2 (multi-condition
+`sql_part_b/queries.sql` holds q1 (reverse ingredient search), q2 (multi-condition
 filter) and q3 (full-text search). Each one is a standalone statement whose
 parameters are literals inside the statement (a one-row `WITH input` block for
 q1/q3, a one-row FROM subquery for q2), so it runs as-is:
 
 ```bash
-psql -h 127.0.0.1 -d recipe_db -f sql/queries.sql          # all three, in order
+psql -h 127.0.0.1 -d recipe_db -f sql_part_b/queries.sql          # all three, in order
 ```
 
 `docs/evidence/query_results.txt` is the recorded output of exactly that command
@@ -164,15 +165,15 @@ constraint tests and the before/after index timings are in
 ### Scale experiment (x1 / x5 / x20)
 
 Part A ships three tiers (9,997 / 49,985 / 199,940 recipes) but only the x1 tier
-carries all 11 tables. `scale/derive_missing_tables.sql` rebuilds the four
+carries all 11 tables. `scale_part_b/derive_missing_tables.sql` rebuilds the four
 missing ones from the seven that every tier does ship, applying Part A's own
 rules, so the queries under test stay the shipped ones;
-`scale/check_equivalence.sql` proves the rebuild is exact on the one tier where
+`scale_part_b/check_equivalence.sql` proves the rebuild is exact on the one tier where
 both versions exist (0 differing rows on all four tables).
 
 ```bash
 createdb -h 127.0.0.1 recipe_scale
-python3 scale/run_experiment.py --reps 6        # t_{small,medium,large} + _noidx
+python3 scale_part_b/run_experiment.py --reps 6        # t_{small,medium,large} + _noidx
 ```
 
 The script measures both configurations of every tier warm - one configuration
@@ -224,22 +225,22 @@ In particular:
 For frontend development, start the backend on port 8503. After installing the frontend dependencies above, run:
 
 ```shell
-cd frontend
+cd frontend_part_d
 npm run dev
 ```
 
-Open [the Vite development page](http://127.0.0.1:5173/ui/). The development server proxies `/api` to port 8503. Use `npm run build` to regenerate the production bundle for FastAPI. The pantry image is bundled locally. [Third-party notices for the browser bundle](frontend/public/THIRD-PARTY-NOTICES.txt).
+Open [the Vite development page](http://127.0.0.1:5173/ui/). The development server proxies `/api` to port 8503. Use `npm run build` to regenerate the production bundle for FastAPI. The pantry image is bundled locally. [Third-party notices for the browser bundle](frontend_part_d/public/THIRD-PARTY-NOTICES.txt).
 
-With the integrated service running, `npm test` in `frontend/` executes three Playwright scenarios. Windows uses installed Microsoft Edge. On Linux, run `npx playwright install --with-deps chromium` first. Set `APP_URL` to override the default production UI address. A rerun updates the screenshots and HTTP summaries under `docs/integration/`. The [API verification record](docs/integration/api-verification.md) gives the commands for testing SQL result parity, pricing and request validation. The [performance experiment guide](docs/scale_experiment.md) explains how to generate the extra data tiers and reproduce the measurements separately.
+With the integrated service running, `npm test` in `frontend_part_d/` executes three Playwright scenarios. Windows uses installed Microsoft Edge. On Linux, run `npx playwright install --with-deps chromium` first. Set `APP_URL` to override the default production UI address. A rerun updates the screenshots and HTTP summaries under `docs/integration/`. The [API verification record](docs/integration/api-verification.md) gives the commands for testing SQL result parity, pricing and request validation. The [performance experiment guide](docs/scale_experiment.md) explains how to generate the extra data tiers and reproduce the measurements separately.
 
 ## Status
 
 | Part | Scope | State |
 |---|---|---|
 | A | Cleaning, profiling, canonicalization, scale tiers | Delivered (`part_a/`) |
-| B | Schema, indexes, core queries, ER diagram, x1/x5/x20 experiment | Delivered (`sql/`, `scale/`, `docs/`) |
+| B | Schema, indexes, core queries, ER diagram, x1/x5/x20 experiment | Delivered (`sql_part_b/`, `scale_part_b/`, `docs/`) |
 | C | FastAPI service, validation, business rules, Compose setup | Delivered (`part_c/`) |
-| D | React client, integration record, browser tests | Delivered (`frontend/`, `docs/integration/`) |
+| D | React client, integration record, browser tests | Delivered (`frontend_part_d/`, `docs/integration/`) |
 | A–D | Merged report (18 pages, PDF) | Delivered (`report/`) |
 
 Nothing in the repository is generated at clone time except the cleaned CSVs

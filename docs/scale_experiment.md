@@ -4,7 +4,7 @@ Do the four indexes still earn their place when the data grows? The 10k tier
 answers q1-q3 in 9 ms, 0.3 ms and 13 ms, which is too fast to separate signal
 from laptop noise. This document records the same three queries, unchanged, on
 Part A's x1, x5 and x20 tiers (9,997 / 49,985 / 199,940 recipes), with and
-without `sql/index.sql`.
+without `sql_part_b/index.sql`.
 
 Raw numbers: `docs/evidence/scale_build.csv`, `scale_timings.csv`,
 `scale_plans.txt`, `derivation_equivalence.txt`.
@@ -26,7 +26,7 @@ and q1 the 57-row `ingredient_master` dimension. The two ways out were:
    ships, not a variant of it;
 2. rebuild the four missing tables from the seven that do ship - chosen.
 
-`scale/derive_missing_tables.sql` does the rebuild with Part A's own rules
+`scale_part_b/derive_missing_tables.sql` does the rebuild with Part A's own rules
 (`etl/clean.py` lines 180-330), not with rules invented here: the same ten-name
 ingredient dictionary, the same dietary re-computation, the same
 document-ordering (`COLLATE "C"`, because Python's `sorted()` compares code
@@ -35,7 +35,7 @@ points while the database default collation ignores spaces), and
 correct at scale.
 
 **The rebuild is exact.** At x1 both versions exist, so
-`scale/check_equivalence.sql` diffs them with `EXCEPT ALL` in both directions:
+`scale_part_b/check_equivalence.sql` diffs them with `EXCEPT ALL` in both directions:
 
 ```
        table_name       | rows_part_a | rows_derived | only_part_a | only_derived
@@ -46,16 +46,16 @@ correct at scale.
  recipe_search_document |        9997 |         9997 |           0 |            0
 ```
 
-So `sql/schema.sql`, `sql/index.sql` and `sql/queries.sql` run on the tiers
+So `sql_part_b/schema.sql`, `sql_part_b/index.sql` and `sql_part_b/queries.sql` run on the tiers
 byte-for-byte as delivered, with the same parameter literals.
 
 ## 2. Building a tier
 
 ```bash
 createdb -h 127.0.0.1 recipe_scale
-python3 scale/run_experiment.py --reps 6                    # all three tiers, 12 runs
-python3 scale/run_experiment.py --tiers large --reps 6      # one tier
-python3 scale/run_experiment.py --protocol alternating      # the older protocol, §3
+python3 scale_part_b/run_experiment.py --reps 6                    # all three tiers, 12 runs
+python3 scale_part_b/run_experiment.py --tiers large --reps 6      # one tier
+python3 scale_part_b/run_experiment.py --protocol alternating      # the older protocol, §3
 ```
 
 Per tier the script creates `t_<tier>` (schema -> `load_ingredient_master.sql` ->
@@ -100,7 +100,7 @@ document. Measuring one configuration at a time is right for a CPU that drifts
 them block by block evicts both `ingredients` heaps between runs, so both
 configurations pay for the read and q1 - the query whose saving is a few
 milliseconds - loses its signal entirely (17.4 against 17.3 ms in the first
-recording of this experiment). `scale/run_experiment.py` therefore defaults to
+recording of this experiment). `scale_part_b/run_experiment.py` therefore defaults to
 `--protocol warm` (one configuration at a time, order swapped) and keeps the old
 `--protocol alternating` for comparison; §4.1 reports both sets of numbers.
 
@@ -297,16 +297,16 @@ usable at all beyond the 10k tier.
 createdb -h 127.0.0.1 recipe_scale
 
 # 2. build both configurations of all three tiers and measure
-python3 scale/run_experiment.py --reps 6        # ~6 min on a laptop, 12 runs/cell
+python3 scale_part_b/run_experiment.py --reps 6        # ~6 min on a laptop, 12 runs/cell
 #    -> docs/evidence/scale_build.csv, scale_timings.csv, scale_plans.txt
 #    a partial run (--tiers large) replaces only the tiers it measures
 #    add --protocol alternating to reproduce section 4.1's other column
 
 # 3. prove the derived tables match Part A's on the tier where both exist
 psql -h 127.0.0.1 -d recipe_scale -c 'DROP SCHEMA IF EXISTS t_base CASCADE; CREATE SCHEMA t_base;'
-PGOPTIONS=--search_path=t_base psql -h 127.0.0.1 -d recipe_scale -f sql/schema.sql
+PGOPTIONS=--search_path=t_base psql -h 127.0.0.1 -d recipe_scale -f sql_part_b/schema.sql
 (cd part_a && PGOPTIONS=--search_path=t_base psql -h 127.0.0.1 -d recipe_scale -f sql/load_clean.sql)
-psql -h 127.0.0.1 -d recipe_scale -f scale/check_equivalence.sql
+psql -h 127.0.0.1 -d recipe_scale -f scale_part_b/check_equivalence.sql
 #    -> 0 rows differing in either direction for all four tables
 
 # 4. free the space again: x5/x20 are 2.6 GB of the 2.7 GB, x1 is 150 MB and is
@@ -335,7 +335,7 @@ through `part_a/data/scales/`.
 - Single-user measurements: one psql session, no concurrency, no
   `shared_buffers` tuning, no `pg_prewarm`. An API serving several users would
   need the same numbers under load, which this experiment does not establish.
-- The derivations in `scale/derive_missing_tables.sql` were written from Part A's
+- The derivations in `scale_part_b/derive_missing_tables.sql` were written from Part A's
   `etl/clean.py`; they are a dependency on Part A's internals, and the
   `EXCEPT ALL` check is what keeps that dependency honest. Re-run it if Part A
   ever changes its cleaning rules.

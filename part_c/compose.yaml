@@ -8,9 +8,9 @@ services:
       RECIPE_READER_PASSWORD: ${RECIPE_READER_PASSWORD:?Set a local alphanumeric reader password}
     volumes:
       - person_c_pg:/var/lib/postgresql/data
-      - ../sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ../sql_part_b/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./container/load.sql:/docker-entrypoint-initdb.d/02-load.sql:ro
-      - ../sql/index.sql:/docker-entrypoint-initdb.d/03-index.sql:ro
+      - ../sql_part_b/index.sql:/docker-entrypoint-initdb.d/03-index.sql:ro
       - ./container/reader.sql:/docker-entrypoint-initdb.d/04-reader.sql:ro
       - ../part_a/data/clean:/inputs/part_a/data/clean:ro
       - ../part_a/sql/load_clean.sql:/inputs/part_a/sql/load_clean.sql:ro
@@ -23,7 +23,7 @@ services:
   api:
     build: .
     volumes:
-      - ../frontend/dist:/service/frontend/dist:ro
+      - ../frontend_part_d/dist:/service/frontend_part_d/dist:ro
       - ../part_a/data/mappings/ingredient_synonyms.csv:/service/part_a/data/mappings/ingredient_synonyms.csv:ro
     environment:
       DATABASE_URL: postgresql://recipe_reader:${RECIPE_READER_PASSWORD}@db:5432/recipe_person_c

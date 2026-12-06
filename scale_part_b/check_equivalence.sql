@@ -1,19 +1,19 @@
 -- ===========================================================================
 -- Equivalence check (Part B): are the four derived tables the same as Part A's?
 --
--- scale/derive_missing_tables.sql rebuilds cuisine_category,
+-- scale_part_b/derive_missing_tables.sql rebuilds cuisine_category,
 -- recipe_dietary_audit, recipe_search_document and ingredient_stats from the 7
 -- tables Part A publishes on the medium and large tiers. The claim that the
 -- scale run is still a fair test rests on that rebuild being exact, so prove it
 -- on the one tier where both versions exist:
 --
 --   psql -h 127.0.0.1 -d recipe_scale -c 'DROP SCHEMA IF EXISTS t_base CASCADE; CREATE SCHEMA t_base;'
---   PGOPTIONS=--search_path=t_base psql -h 127.0.0.1 -d recipe_scale -f sql/schema.sql
+--   PGOPTIONS=--search_path=t_base psql -h 127.0.0.1 -d recipe_scale -f sql_part_b/schema.sql
 --   (cd part_a && PGOPTIONS=--search_path=t_base psql -h 127.0.0.1 -d recipe_scale -f sql/load_clean.sql)
 --   PGOPTIONS=--search_path=t_small psql -h 127.0.0.1 -d recipe_scale \
---       -f sql/schema.sql -f ../scale/load_ingredient_master.sql \
---       -f ../part_a/sql/load_small.sql -f ../scale/derive_missing_tables.sql
---   psql -h 127.0.0.1 -d recipe_scale -f scale/check_equivalence.sql
+--       -f sql_part_b/schema.sql -f ../scale_part_b/load_ingredient_master.sql \
+--       -f ../part_a/sql/load_small.sql -f ../scale_part_b/derive_missing_tables.sql
+--   psql -h 127.0.0.1 -d recipe_scale -f scale_part_b/check_equivalence.sql
 --
 -- t_base holds Part A's 11 published tables at x1, t_small holds the 7
 -- published ones plus the 4 derived ones. Every count must be 0.

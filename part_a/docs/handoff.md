@@ -48,7 +48,7 @@ data/raw/*.csv  (5 local course inputs)
 6. Do not treat `is_halal` as corrected. It is retained from the source with
    `is_halal_verifiable = false`; only the proxy is in the audit table.
 
-The integrated [database schema](../../sql/schema.sql) uses the names in
+The integrated [database schema](../../sql_part_b/schema.sql) uses the names in
 `etl/seed.py:TABLE_MAP`. From `part_a/`, `python make.py seed` regenerates the loaders.
 
 ### Limits on scale tiers

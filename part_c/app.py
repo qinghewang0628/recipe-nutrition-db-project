@@ -136,6 +136,6 @@ def shopping_list(plan: Basket):
         rows, servings, {(p.canonical_id, p.unit): p.usd_per_unit for p in plan.prices}
     )
 
-ui_dist = Path(__file__).resolve().parents[1] / "frontend" / "dist"
+ui_dist = Path(__file__).resolve().parents[1] / "frontend_part_d" / "dist"
 if (ui_dist / "index.html").is_file():
     app.mount("/ui", StaticFiles(directory=ui_dist, html=True), name="ui")

@@ -15,7 +15,7 @@ The zip ships a `pg_dump` custom-format archive of the finished 10k database
 ```bash
 createdb -h 127.0.0.1 recipe_db
 pg_restore -h 127.0.0.1 -d recipe_db --no-owner --no-privileges db/recipe_db_x1.dump
-psql -h 127.0.0.1 -d recipe_db -f sql/index.sql     # statistics only; indexes are in the dump
+psql -h 127.0.0.1 -d recipe_db -f sql_part_b/index.sql     # statistics only; indexes are in the dump
 psql -h 127.0.0.1 -d recipe_db -c 'select count(*) from recipes'   # 9997
 ```
 
@@ -26,7 +26,7 @@ dump q2 runs 0.61 ms on the composite index straight after the restore, and
 0.30 ms once statistics exist - because the planner then notices the
 `is_vegetarian AND is_gluten_free` predicates and switches to the much narrower
 partial index `idx_recipes_veg_gf_time`. Same rows, same query text, half the
-time. `sql/index.sql` is idempotent (`IF NOT EXISTS` throughout) and ends with
+time. `sql_part_b/index.sql` is idempotent (`IF NOT EXISTS` throughout) and ends with
 one `ANALYZE` per table, so re-running it is the supported way to refresh
 statistics after a restore or a reload. Do not quote a timing taken before it.
 
@@ -51,7 +51,7 @@ and the API do not describe a schema that no longer exists. Additive objects
 
 ## 3. The three queries and the index each one owns
 
-All three are in `sql/queries.sql`, runnable as-is, and each header explains the
+All three are in `sql_part_b/queries.sql`, runnable as-is, and each header explains the
 ranking decision rather than only the syntax.
 
 | | Question | Index it uses | x1 | x5 | x20 | speed-up |
@@ -95,7 +95,7 @@ What this means for the API layer:
 1. `docs/schema-design.md` sections 1 and 3 - what each table is a fact about.
 2. `docs/data_dictionary.md` - one line per column; section 6 is the list of
    traps, read it before writing any formatter.
-3. `sql/queries.sql` - the three queries plus the parameter interface in the
+3. `sql_part_b/queries.sql` - the three queries plus the parameter interface in the
    file header (replace the literal CTE with `$1::text[]`, ...; `LIMIT` as `$n`).
 4. `part_a/docs/handoff.md` section 2 - the rules that came with the data
    (quantities, placeholders, dietary conventions, audit columns).
@@ -143,7 +143,7 @@ typed: `python3 tools/gen_er_diagram.py` (parses the Mermaid block in
 `python3 tools/plot_timings.py` (reads `scale_timings.csv`) and
 `python3 tools/gen_data_dictionary.py` (reads `pg_catalog`, exits non-zero if a
 column has no curated description). Run `gen_data_dictionary.py --check` after
-touching `sql/schema.sql`.
+touching `sql_part_b/schema.sql`.
 
 ## 7. Out of scope for Part B
 

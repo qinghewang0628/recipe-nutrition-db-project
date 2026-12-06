@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render docs/figures/timings.{png,svg} from docs/evidence/scale_timings.csv.
 
-Every number comes from the evidence file written by scale/run_experiment.py,
+Every number comes from the evidence file written by scale_part_b/run_experiment.py,
 nothing is retyped, so the figure cannot disagree with the tables in
 docs/scale_experiment.md.  Requires matplotlib (dev-time only: the committed
 PNG/SVG is what the report uses).

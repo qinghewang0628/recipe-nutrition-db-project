@@ -78,7 +78,7 @@ project's synthetic expansion, not as a multiple of the paper's figures.
 
 ## 4. Experimental wiring for Person B
 
-1. Run `sql/schema.sql` to create the tables. If table names differ from
+1. Run `sql_part_b/schema.sql` to create the tables. If table names differ from
    `etl/seed.py:TABLE_MAP`, change that mapping and rerun `make seed` to
    regenerate the loaders.
 2. Execute `psql -f sql/load_<tier>.sql` for each tier.

@@ -29,10 +29,10 @@ try {
     $serverArgs=@('-h','127.0.0.1','-p',"$Port",'-U','postgres')
     Run-Pg createdb ($serverArgs + @('recipe_person_c'))
     $clientArgs=$serverArgs + @('-d','recipe_person_c','-X','-v','ON_ERROR_STOP=1')
-    Run-Pg psql ($clientArgs + @('-f',(Join-Path $repo 'sql/schema.sql')))
+    Run-Pg psql ($clientArgs + @('-f',(Join-Path $repo 'sql_part_b/schema.sql')))
     Push-Location (Join-Path $repo 'part_a')
     try { Run-Pg psql ($clientArgs + @('-f','sql/load_clean.sql')) } finally { Pop-Location }
-    Run-Pg psql ($clientArgs + @('-f',(Join-Path $repo 'sql/index.sql')))
+    Run-Pg psql ($clientArgs + @('-f',(Join-Path $repo 'sql_part_b/index.sql')))
     "CREATE ROLE recipe_reader LOGIN PASSWORD '$reader'; GRANT CONNECT ON DATABASE recipe_person_c TO recipe_reader; GRANT USAGE ON SCHEMA public TO recipe_reader; GRANT SELECT ON ALL TABLES IN SCHEMA public TO recipe_reader;" | & (Join-Path $PgBin 'psql.exe') @clientArgs
     if ($LASTEXITCODE -ne 0) { throw 'Reader role setup failed' }
     Set-Content -LiteralPath $envFile -Value "DATABASE_URL=postgresql://recipe_reader:$reader@127.0.0.1:$Port/recipe_person_c" -Encoding ascii

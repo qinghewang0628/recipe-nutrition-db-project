@@ -1,4 +1,4 @@
--- Recorded output of  psql -h 127.0.0.1 -d recipe_db -v ON_ERROR_STOP=1 -f sql/queries.sql
+-- Recorded output of  psql -h 127.0.0.1 -d recipe_db -v ON_ERROR_STOP=1 -f sql_part_b/queries.sql
 -- against the x1 tier (schema v1.0, all four secondary indexes present).
 -- Blocks appear in file order: q1 (reverse ingredient search), q2 (multi-condition
 -- filter), q3 (full-text search). The LIMIT is part of each query, so the row

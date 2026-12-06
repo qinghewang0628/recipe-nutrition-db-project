@@ -13,13 +13,13 @@
 --
 -- Prerequisite: the 7 published tables are already loaded in this schema.
 -- Run with search_path pointing at the tier, e.g.
---   PGOPTIONS='--search_path=t_large' psql -d recipe_scale -f scale/derive_missing_tables.sql
+--   PGOPTIONS='--search_path=t_large' psql -d recipe_scale -f scale_part_b/derive_missing_tables.sql
 -- ===========================================================================
 \set ON_ERROR_STOP on
 BEGIN;
 
 -- ---------------------------------------------------------------------------
--- 1. Prerequisite: scale/load_ingredient_master.sql has run, so the 57-row
+-- 1. Prerequisite: scale_part_b/load_ingredient_master.sql has run, so the 57-row
 --    canonical vocabulary is present and the deferred FKs of the fact tables
 --    can be satisfied at COMMIT time.
 -- ---------------------------------------------------------------------------
@@ -85,7 +85,7 @@ SELECT recipe_id,
        (veg_raw <> veg_calc)::int + (vegan_raw <> vegan_calc)::int
                                + (gf_raw  <> gf_calc)::int,
        -- NULL, not '', when nothing conflicts: that is what Part A writes, and
-       -- scale/check_equivalence.sql compares the two versions row by row.
+       -- scale_part_b/check_equivalence.sql compares the two versions row by row.
        NULLIF(concat_ws('|',
                  CASE WHEN veg_raw   <> veg_calc   THEN 'is_vegetarian' END,
                  CASE WHEN vegan_raw <> vegan_calc THEN 'is_vegan'      END,

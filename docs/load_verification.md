@@ -12,7 +12,7 @@ and §8 says why both configurations are reported. Raw outputs are in
 | Server | PostgreSQL 17.12 (Postgres.app), `127.0.0.1:5432` |
 | Database | `recipe_db` (recreated for this run) |
 | Data | Eleven locally generated `part_a/data/clean/*.csv` files, SHA-256 pinned in Part A's `data/manifest.json` from the original run |
-| Scripts | `sql/schema.sql`, `part_a/sql/load_clean.sql`, `sql/index.sql` |
+| Scripts | `sql_part_b/schema.sql`, `part_a/sql/load_clean.sql`, `sql_part_b/index.sql` |
 | Database size | 53 MB (`pg_database_size`); `pg_relation_size` sums to 31 MB of tables and 13 MB of indexes, the difference being TOAST, free-space maps and the catalogs |
 
 ## 1. What was executed
@@ -27,11 +27,11 @@ stack with its read-only API role, use the integrated startup path instead.
 
 ```bash
 createdb -h 127.0.0.1 recipe_db
-psql -h 127.0.0.1 -d recipe_db -v ON_ERROR_STOP=1 -f sql/schema.sql        # 11 tables, 10 FKs, 56 CHECKs
+psql -h 127.0.0.1 -d recipe_db -v ON_ERROR_STOP=1 -f sql_part_b/schema.sql        # 11 tables, 10 FKs, 56 CHECKs
 cd part_a
 psql -h 127.0.0.1 -d recipe_db -v ON_ERROR_STOP=1 -f sql/load_clean.sql    # 1.77 s wall clock, 0 errors
 cd ..
-psql -h 127.0.0.1 -d recipe_db -v ON_ERROR_STOP=1 -f sql/index.sql         # 1.19 s, 4 indexes + ANALYZE
+psql -h 127.0.0.1 -d recipe_db -v ON_ERROR_STOP=1 -f sql_part_b/index.sql         # 1.19 s, 4 indexes + ANALYZE
 ```
 
 The load needed no change to Part A's loader. His script copies `recipes` before
@@ -109,7 +109,7 @@ With eleven primary-key indexes and the unique index on `ingredient_master.canon
 Primary keys cover the remaining access paths (`ingredients (recipe_id, ...)`,
 the 1:1 extension tables, the two dimensions), so no further index was added.
 The list of deliberately unindexed columns and the reason for each is in
-`sql/index.sql`; the same inventory with the CHECK each column carries is
+`sql_part_b/index.sql`; the same inventory with the CHECK each column carries is
 `docs/data_dictionary.md` §5. What each of the four buys, measured at all three
 tiers, is plotted in `docs/figures/timings.png` (§6 has the x1 numbers).
 
@@ -151,7 +151,7 @@ Two observations worth carrying into the report:
   `cuisine = 'Indian' AND category = 'Main Course'` supplied and no dietary
   flag it picks the composite one (`Index Cond: (cuisine = 'Indian' AND
   category = 'Main Course' AND total_time_minutes <= 90)`). Flip the parameter
-  row in `sql/queries.sql` and re-run `EXPLAIN` to see both.
+  row in `sql_part_b/queries.sql` and re-run `EXPLAIN` to see both.
 
 ## 7. Plan shapes (`docs/evidence/explain_indexed.txt`, `explain_noindex.txt`)
 
@@ -216,5 +216,5 @@ q3, with indexes:
 - The 50k and 200k tiers contain only 7 of the 11 tables (no
   `search_document`, `ingredient_master`, `cuisine_category`, `dietary_audit`),
   so q1-q3 cannot run there as delivered. Part B rebuilds the 4 missing tables
-  from the 7 shipped ones (`scale/derive_missing_tables.sql`) and verifies the
+  from the 7 shipped ones (`scale_part_b/derive_missing_tables.sql`) and verifies the
   rebuild at x1 with `EXCEPT ALL` - see `docs/scale_experiment.md` §1-2.

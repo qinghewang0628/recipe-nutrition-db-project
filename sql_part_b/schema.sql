@@ -7,7 +7,7 @@
 -- Output: empty tables ready for part_a/sql/load_clean.sql
 --
 -- Run with psql (client-side \copy in the loader needs the same client):
---     psql -h 127.0.0.1 -d recipe_db -v ON_ERROR_STOP=1 -f sql/schema.sql
+--     psql -h 127.0.0.1 -d recipe_db -v ON_ERROR_STOP=1 -f sql_part_b/schema.sql
 --     cd part_a && psql -h 127.0.0.1 -d recipe_db -v ON_ERROR_STOP=1 -f sql/load_clean.sql
 --
 -- Design notes
@@ -299,7 +299,7 @@ CREATE TABLE ingredient_stats (
 --
 -- No stored tsvector column, on purpose: the generated loader runs
 -- COPY ... FROM without a column list, which fails on a stored generated
--- column. sql/index.sql therefore indexes to_tsvector('english', search_document)
+-- column. sql_part_b/index.sql therefore indexes to_tsvector('english', search_document)
 -- as an expression index instead.
 -- ---------------------------------------------------------------------------
 CREATE TABLE recipe_search_document (

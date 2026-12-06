@@ -1,13 +1,13 @@
 -- ===========================================================================
 -- Index strategy (Part B)
 --
--- Every index below is derived from one access path in sql/queries.sql; nothing
+-- Every index below is derived from one access path in sql_part_b/queries.sql; nothing
 -- is created "just in case". The comment above each index states which query
 -- needs it and why the column order is what it is.
 --
 -- Run after schema.sql and after the data is loaded (building indexes on an
 -- empty table is possible, but the planner then has no statistics):
---     psql -h 127.0.0.1 -d recipe_db -v ON_ERROR_STOP=1 -f sql/index.sql
+--     psql -h 127.0.0.1 -d recipe_db -v ON_ERROR_STOP=1 -f sql_part_b/index.sql
 --
 -- Re-runnable: every statement uses IF NOT EXISTS.
 -- ===========================================================================

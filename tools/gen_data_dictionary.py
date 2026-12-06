@@ -5,7 +5,7 @@ Part A ships a *logical* dictionary (part_a/docs/data_dictionary.md): one row pe
 CSV column, with meaning, domain and provenance.  This script produces the
 *physical* companion: what PostgreSQL actually enforces and how it is accessed -
 key, nullability, CHECK constraints, index membership, foreign-key target - read
-from pg_catalog rather than retyped, so it cannot drift from sql/schema.sql.
+from pg_catalog rather than retyped, so it cannot drift from sql_part_b/schema.sql.
 
     python3 tools/gen_data_dictionary.py            # writes docs/data_dictionary.md
     python3 tools/gen_data_dictionary.py --check    # only verify the curated text
@@ -38,7 +38,7 @@ TABLES = [
     ("recipe_search_document", "recipe (1:1)"),
 ]
 
-# Columns deliberately not indexed, with the reason (mirrors sql/index.sql).
+# Columns deliberately not indexed, with the reason (mirrors sql_part_b/index.sql).
 NOT_INDEXED = {
     ("ingredients", "recipe_id"): "leading column of the primary key",
     ("recipe_allergens", "recipe_id"): "reached by 1:1 primary-key join",
@@ -258,7 +258,7 @@ MEANINGS = {
     ("recipe_search_document", "doc_length"): "Token count, kept for a future BM25-style normalisation",
 }
 
-# Which query each secondary index exists for (see sql/index.sql and
+# Which query each secondary index exists for (see sql_part_b/index.sql and
 # docs/load_verification.md section 5).
 SERVES = {
     "idx_ingredients_canonical": "q1 - the ingredient -> recipe lookup, `INCLUDE (recipe_id)` so the join never touches the heap",
@@ -294,7 +294,7 @@ def render(cols, cons, idx, idxdefs, rows):
         "",
         "> Generated from the live catalogue by `tools/gen_data_dictionary.py` - do not edit by hand.",
         "> Regenerate with `python3 tools/gen_data_dictionary.py`; it fails if a column has no",
-        "> curated description, so the text below cannot silently drift from `sql/schema.sql`.",
+        "> curated description, so the text below cannot silently drift from `sql_part_b/schema.sql`.",
         ">",
         "> This is the *physical* companion to `part_a/docs/data_dictionary.md`, which documents the",
         "> *logical* side of each source column (domain, provenance, transform). Here the question is",

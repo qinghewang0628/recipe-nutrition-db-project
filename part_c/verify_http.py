@@ -131,7 +131,7 @@ def run(base, out, repeats):
         for x in shopping["unresolved"]
     )
     # Execute B's unmodified example SQL independently and compare every ordered row.
-    source = (Path(__file__).resolve().parents[1] / "sql/queries.sql").read_text(
+    source = (Path(__file__).resolve().parents[1] / "sql_part_b/queries.sql").read_text(
         encoding="utf8"
     )
     sql = "\n".join(line.split("--")[0] for line in source.splitlines())
