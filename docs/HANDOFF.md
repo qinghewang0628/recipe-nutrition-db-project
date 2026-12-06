@@ -135,7 +135,7 @@ What this means for the API layer:
 | What the queries return | `docs/evidence/query_results.txt` (10 / 14 / 20 rows) |
 | Schema, keys, indexes, dictionary | `docs/schema-design.md`, `docs/data_dictionary.md` |
 | Figures | `docs/figures/er-diagram.{png,svg}`, `timings.{png,svg}` |
-| The chapter's own tables and figures | `report/PartB-chapter-en.docx`, `report/PartB-chapter-zh.docx`, regenerated from the CSVs above by `tools/build_part_b_report.py`; `tools/check_part_b_report.py` re-checks that the layout still matches Part A's chapter |
+| The merged group report | `report/Smart-Recipe-and-Nutrition-Retrieval-System-report.pdf` - section 5 is the database design and section 6 the evaluation, both read from the evidence files above |
 
 The `docs/figures/*` files and `docs/data_dictionary.md` are generated, not
 typed: `python3 tools/gen_er_diagram.py` (parses the Mermaid block in

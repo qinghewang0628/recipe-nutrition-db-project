@@ -2,6 +2,8 @@
 
 A DSC5003 Track 1 database application for finding recipes from ingredients on hand, checking per-serving nutrition, planning meals and combining the missing ingredients into a shopping list. The x1 course dataset contains 9,997 recipes, 57 canonical ingredients and five cuisines.
 
+The merged project report is [report/Smart-Recipe-and-Nutrition-Retrieval-System-report.pdf](report/Smart-Recipe-and-Nutrition-Retrieval-System-report.pdf).
+
 ## Repository layout
 
 The tree is grouped by the four parts of the system: A prepares the data, B owns
@@ -14,14 +16,14 @@ repository.
 | A — data | `part_a/` | Cleaning package: `etl/` pipeline, `sql/load_*.sql` COPY loaders, `tests/`, `docs/` (rules, provenance, profiles), `report/` chapter. Everything under `data/` is generated locally and not committed. |
 | B — database | `sql/` | `schema.sql` (11 tables, 125 columns, 10 FKs, 56 CHECKs), `index.sql` (4 secondary indexes, ends with `ANALYZE`), `queries.sql` (q1-q3, runnable as-is). |
 | B — database | `scale/` | `derive_missing_tables.sql`, `load_ingredient_master.sql`, `check_equivalence.sql`, `run_experiment.py` - the x1/x5/x20 benchmark. |
-| B — database | `report/` | The database chapter: `PartB-chapter-en.docx` and `PartB-chapter-zh.docx`, rebuilt by `tools/build_part_b_report.py`. |
 | B — database | `docs/` | `HANDOFF.md` (what C and D need from B), `schema-design.md` (ER + 3NF), `data_dictionary.md` (physical dictionary), `load_verification.md`, `scale_experiment.md`, `dataset_assessment.md`. |
 | B — database | `docs/evidence/` | Raw psql output and CSVs behind every number quoted in the documents above. |
 | B — database | `docs/figures/` | `er-diagram.png` / `.svg` and `timings.png` / `.svg`, both produced by scripts in `tools/`. |
 | C — service | `part_c/` | FastAPI service: `app.py`, `search.py`, `business.py`, `response.py`, `inputs.py`, `db.py`, SQL under `sql/`, unit tests, Dockerfile and Compose files. See [API notes](part_c/API.md). |
 | D — client | `frontend/` | Vite + React + TypeScript client: `src/` (four pages), Playwright scenarios in `tests/`, prebuilt bundle in `dist/`. |
 | D — client | `docs/integration/` | Cross-layer record: API and browser JSON results, screenshots of the five screens. |
-| shared | `tools/` | Generators and helpers: `gen_data_dictionary.py`, `plot_timings.py`, `gen_er_diagram.py`, `build_part_b_report.py` + `check_part_b_report.py`, and `prepare_data.py`, `launch.py`, `check_frontend_api.py`. |
+| A–D | `report/` | The merged group report, one 18-page PDF: group and contributions, data engineering, technical design, database design, evaluation, challenges, references, deliverable links and the four-page application. |
+| shared | `tools/` | Generators and helpers: `gen_data_dictionary.py`, `plot_timings.py`, `gen_er_diagram.py`, `prepare_data.py`, `launch.py`, `check_frontend_api.py`. |
 | shared | `.github/workflows/` | CI: builds the frontend and runs the backend unit tests on every push. |
 | local only | `dataset/` | The five raw course CSVs; the licence is unconfirmed, so Git ignores them. |
 
@@ -109,9 +111,10 @@ A/B/C's original database and API behavior, D's extensions, and the browser resu
 | Area | Contents |
 |---|---|
 | `part_a/` | Member A's cleaning, canonicalization, dietary and allergen mappings, data profiles, SQL loaders and tests. See [data provenance](part_a/docs/data_sources_and_license.md). |
-| `sql/`, `scale/`, `docs/`, `report/` | Member B's PostgreSQL schema, indexes, queries, ER diagram, scale experiments, query plans and the database chapter. See [schema design](docs/schema-design.md) and the [handoff](docs/HANDOFF.md). |
+| `sql/`, `scale/`, `docs/` | Member B's PostgreSQL schema, indexes, queries, ER diagram, scale experiments and query plans. See [schema design](docs/schema-design.md) and the [handoff](docs/HANDOFF.md). |
 | `part_c/` | Member C's FastAPI service, business rules, validation, PostgreSQL driver and Compose setup. [Baseline API](part_c/API.md). |
 | `frontend/`, `docs/integration/` | Member D's React + TypeScript client, Vite build, shared pantry/meal selections, CSS, browser tests and the cross-layer record. |
+| `report/` | The merged report the group submits, written by all four members and read against `docs/evidence/`. |
 | `tools/` | Data preparation, local launch helpers, document and figure generators, cross-layer checks. |
 
 For this integrated release, D added optional per-serving `min_protein_g`, `max_protein_g`, `min_fat_g` and `max_fat_g` to both filter search and combined browse. Bounds are inclusive. Negative values or reversed limits return 422. `POST /shopping-list` accepts optional `pantry` (canonical IDs) to exclude owned lines before pricing. Omission preserves Member C's original full-list behavior. The same FastAPI service serves the compiled UI at `/ui/`.
@@ -234,14 +237,14 @@ With the integrated service running, `npm test` in `frontend/` executes three Pl
 | Part | Scope | State |
 |---|---|---|
 | A | Cleaning, profiling, canonicalization, scale tiers | Delivered (`part_a/`) |
-| B | Schema, indexes, core queries, ER diagram, x1/x5/x20 experiment | Delivered (`sql/`, `scale/`, `docs/`, `report/`) |
+| B | Schema, indexes, core queries, ER diagram, x1/x5/x20 experiment | Delivered (`sql/`, `scale/`, `docs/`) |
 | C | FastAPI service, validation, business rules, Compose setup | Delivered (`part_c/`) |
 | D | React client, integration record, browser tests | Delivered (`frontend/`, `docs/integration/`) |
+| A–D | Merged report (18 pages, PDF) | Delivered (`report/`) |
 
 Nothing in the repository is generated at clone time except the cleaned CSVs
 (`tools/prepare_data.py`), the two figures (`tools/gen_er_diagram.py`,
-`tools/plot_timings.py`), the physical dictionary
-(`tools/gen_data_dictionary.py`) and the Word chapters
-(`tools/build_part_b_report.py`). All of those outputs except the CSVs, which
+`tools/plot_timings.py`) and the physical dictionary
+(`tools/gen_data_dictionary.py`). All of those outputs except the CSVs, which
 carry the course licence, are committed, so a reader can check the code and the
 numbers without running anything.
