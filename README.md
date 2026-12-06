@@ -133,7 +133,7 @@ drift from the numbers:
 
 | File | What it shows | Produced by |
 |---|---|---|
-| `docs/figures/er-diagram.png` / `.svg` | all 11 tables and 10 relationships, exported from the Mermaid source in `docs/schema-design.md` §2 | `npx @mermaid-js/mermaid-cli` |
+| `docs/figures/er-diagram.png` / `.svg` | all 11 tables and 10 relationships, laid out from the Mermaid source in `docs/schema-design.md` §2 at print size (14.6 cm, 7 pt attributes) | `python3 tools/gen_er_diagram.py` |
 | `docs/figures/timings.png` / `.svg` | q1-q3 median time with and without the four secondary indexes, at x1 / x5 / x20 | `python3 tools/plot_timings.py` |
 
 `docs/data_dictionary.md` is the *physical* data dictionary - 11 tables, 125

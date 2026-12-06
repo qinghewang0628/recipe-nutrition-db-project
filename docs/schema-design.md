@@ -141,19 +141,18 @@ The two links to `ingredient_master` are why q1 can weight a match without
 touching the 95,912-row fact table twice.
 
 The diagram is Mermaid source, so it renders in the VS Code preview and on GitHub
-without an extra file. A rendered copy is committed for the report:
-`docs/figures/er-diagram.png` (1984 x 1002) and `docs/figures/er-diagram.svg`
-(vector, for the PDF). To regenerate after editing the block above:
+without an extra file. The rendered copies the report uses -
+`docs/figures/er-diagram.png` (1724 x 2415, 300 dpi) and
+`docs/figures/er-diagram.svg` - are drawn by `tools/gen_er_diagram.py`, which
+parses this block and lays the same eleven entities out at print size: 14.6 cm
+wide with 7 pt attributes, so the picture stays legible as the report's
+Figure 5.1, whose text block is 14.66 cm. The Mermaid renderer is not used for
+the committed file: it draws 16 px text on a ~2800 px canvas, which works out to
+about 2.4 pt at that width. To regenerate after editing the block above:
 
 ```bash
-npx @mermaid-js/mermaid-cli -i docs/schema-design.md -o docs/figures/er-diagram.png -b white -w 2000
-npx @mermaid-js/mermaid-cli -i docs/schema-design.md -o docs/figures/er-diagram.svg -b white
-# a markdown input yields one file per diagram, so the actual output is
-# er-diagram-1.png / er-diagram-1.svg - rename it to er-diagram.*
+python3 tools/gen_er_diagram.py   # matplotlib; exits on an edge the layout cannot route
 ```
-
-(Node 18+; to reuse an installed Chrome instead of letting Puppeteer download
-Chromium, pass `-p cfg.json` with `{"executablePath": "...", "args": ["--no-sandbox"]}`.)
 
 `docs/evidence/er_attribute_check.txt` records the check that every attribute
 drawn here exists as a column in `recipe_db` and that every PK/FK marker matches
