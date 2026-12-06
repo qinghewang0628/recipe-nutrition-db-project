@@ -1,0 +1,63 @@
+{
+  "scenario": "Direct shopping shortcut, mobile layout and text query",
+  "observed": "passed",
+  "completed_at": "2026-12-05T11:48:39.341Z",
+  "calls": [
+    {
+      "method": "GET",
+      "route": "/recipes/RCP00001",
+      "status": 200,
+      "body": null,
+      "recipe_id": "RCP00001",
+      "pantry": null
+    },
+    {
+      "method": "POST",
+      "route": "/shopping-list",
+      "status": 200,
+      "body": {
+        "items": [
+          {
+            "recipe_id": "RCP00001",
+            "servings": 2
+          }
+        ],
+        "prices": [],
+        "pantry": []
+      },
+      "known_lines": 10,
+      "unresolved": 1,
+      "subtotal": null,
+      "full_total": null
+    },
+    {
+      "method": "GET",
+      "route": "/ingredients",
+      "status": 200,
+      "body": null,
+      "records": 57
+    },
+    {
+      "method": "GET",
+      "route": "/filters",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "POST",
+      "route": "/browse",
+      "status": 200,
+      "body": {
+        "search": {
+          "user_query": "chicken curry",
+          "limit": 8,
+          "offset": 0
+        },
+        "filters": {}
+      },
+      "records": 8,
+      "first": "RCP04535",
+      "next_offset": 8
+    }
+  ]
+}

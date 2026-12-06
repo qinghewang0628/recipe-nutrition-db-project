@@ -1,0 +1,249 @@
+{
+  "scenario": "Cook from the pantry, plan servings, price missing items and restore saved selections",
+  "observed": "passed",
+  "completed_at": "2026-12-05T11:48:36.075Z",
+  "calls": [
+    {
+      "method": "GET",
+      "route": "/ingredients",
+      "status": 200,
+      "body": null,
+      "records": 57
+    },
+    {
+      "method": "GET",
+      "route": "/filters",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "POST",
+      "route": "/search/filter",
+      "status": 200,
+      "body": {
+        "limit": 8,
+        "offset": 0
+      },
+      "records": 8,
+      "first": "RCP03301",
+      "next_offset": 8
+    },
+    {
+      "method": "GET",
+      "route": "/ingredients?term=tomato",
+      "status": 200,
+      "body": null,
+      "records": 1
+    },
+    {
+      "method": "GET",
+      "route": "/ingredients",
+      "status": 200,
+      "body": null,
+      "records": 57
+    },
+    {
+      "method": "POST",
+      "route": "/browse",
+      "status": 200,
+      "body": {
+        "search": {
+          "wanted": [
+            "Tomato"
+          ],
+          "limit": 8,
+          "offset": 0
+        },
+        "filters": {
+          "min_protein_g": "20",
+          "max_fat_g": "20"
+        }
+      },
+      "records": 8,
+      "first": "RCP00199",
+      "next_offset": 8
+    },
+    {
+      "method": "GET",
+      "route": "/recipes/RCP00199?pantry=ING_TOMATO",
+      "status": 200,
+      "body": null,
+      "recipe_id": "RCP00199",
+      "pantry": {
+        "owned": [
+          "ING_TOMATO"
+        ],
+        "missing": [
+          "ING_ONION",
+          "ING_GARLIC",
+          "ING_SALT",
+          "ING_PANEER",
+          "ING_SESAME_SEEDS"
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "route": "/meal-plan",
+      "status": 200,
+      "body": {
+        "items": [
+          {
+            "recipe_id": "RCP00199",
+            "servings": 2
+          }
+        ]
+      },
+      "servings": 2,
+      "calories": 1048,
+      "recipe_cost_usd": 6.31
+    },
+    {
+      "method": "POST",
+      "route": "/meal-plan",
+      "status": 200,
+      "body": {
+        "items": [
+          {
+            "recipe_id": "RCP00199",
+            "servings": 3
+          }
+        ]
+      },
+      "servings": 3,
+      "calories": 1572,
+      "recipe_cost_usd": 9.46
+    },
+    {
+      "method": "POST",
+      "route": "/meal-plan",
+      "status": 200,
+      "body": {
+        "items": [
+          {
+            "recipe_id": "RCP00199",
+            "servings": 3
+          }
+        ]
+      },
+      "servings": 3,
+      "calories": 1572,
+      "recipe_cost_usd": 9.46
+    },
+    {
+      "method": "POST",
+      "route": "/shopping-list",
+      "status": 200,
+      "body": {
+        "items": [
+          {
+            "recipe_id": "RCP00199",
+            "servings": 3
+          }
+        ],
+        "prices": [],
+        "pantry": [
+          "ING_TOMATO"
+        ]
+      },
+      "known_lines": 4,
+      "unresolved": 1,
+      "subtotal": null,
+      "full_total": null
+    },
+    {
+      "method": "POST",
+      "route": "/shopping-list",
+      "status": 200,
+      "body": {
+        "items": [
+          {
+            "recipe_id": "RCP00199",
+            "servings": 3
+          }
+        ],
+        "prices": [],
+        "pantry": []
+      },
+      "known_lines": 5,
+      "unresolved": 1,
+      "subtotal": null,
+      "full_total": null
+    },
+    {
+      "method": "POST",
+      "route": "/shopping-list",
+      "status": 200,
+      "body": {
+        "items": [
+          {
+            "recipe_id": "RCP00199",
+            "servings": 3
+          }
+        ],
+        "prices": [],
+        "pantry": [
+          "ING_TOMATO"
+        ]
+      },
+      "known_lines": 4,
+      "unresolved": 1,
+      "subtotal": null,
+      "full_total": null
+    },
+    {
+      "method": "POST",
+      "route": "/shopping-list",
+      "status": 200,
+      "body": {
+        "items": [
+          {
+            "recipe_id": "RCP00199",
+            "servings": 3
+          }
+        ],
+        "prices": [
+          {
+            "canonical_id": "ING_GARLIC",
+            "unit": "cloves",
+            "usd_per_unit": 0.5
+          }
+        ],
+        "pantry": [
+          "ING_TOMATO"
+        ]
+      },
+      "known_lines": 4,
+      "unresolved": 1,
+      "subtotal": 2.25,
+      "full_total": null
+    },
+    {
+      "method": "POST",
+      "route": "/shopping-list",
+      "status": 200,
+      "body": {
+        "items": [
+          {
+            "recipe_id": "RCP00199",
+            "servings": 3
+          }
+        ],
+        "prices": [
+          {
+            "canonical_id": "ING_GARLIC",
+            "unit": "cloves",
+            "usd_per_unit": 0.5
+          }
+        ],
+        "pantry": [
+          "ING_TOMATO"
+        ]
+      },
+      "known_lines": 4,
+      "unresolved": 1,
+      "subtotal": 2.25,
+      "full_total": null
+    }
+  ]
+}

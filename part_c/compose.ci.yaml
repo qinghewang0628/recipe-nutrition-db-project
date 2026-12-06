@@ -1,0 +1,6 @@
+services:
+  api:
+    volumes:
+      - ./test_business.py:/service/part_c/test_business.py:ro
+      - ./verify_http.py:/service/part_c/verify_http.py:ro
+      - ../sql/queries.sql:/service/sql/queries.sql:ro

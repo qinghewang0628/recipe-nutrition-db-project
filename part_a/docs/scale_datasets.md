@@ -67,7 +67,7 @@ comparison. They must not be used for:
 
 - accuracy, recall, or nutritional and dietary conclusions — replicated
   recipes are not new real recipes;
-- absolute comparison with the reproduced paper's results, which used a
+- absolute comparison with the background paper's results, which used a
   different dataset, hardware and DBMS;
 - statistical inference about real-world recipe distributions.
 

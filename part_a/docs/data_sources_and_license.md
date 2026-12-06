@@ -114,7 +114,7 @@ described in `docs/data_profile.md` and resolved in
       [Source and licence pending instructor confirmation]
 ```
 
-External technical references (the reproduced paper, PostgreSQL
+External technical references (the paper on weighted set overlap, PostgreSQL
 documentation, and conventional cooking unit conversions) are listed
 separately in the report's References section. All code in `etl/` is
 original; no third-party code was copied.

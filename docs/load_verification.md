@@ -1,20 +1,29 @@
 # Load verification and index benchmark (Part B, schema v1.0)
 
-Sections 1-5 and 7 come from a clean `recipe_db` built by running the three
-scripts in `sql/` against the eleven cleaned tables delivered by Part A. Section
-6 measures the same data twice, on the x1 tier of the scale experiment; §8 says
-why. Raw outputs are in `docs/evidence/`.
+This record describes Member B's November 2026 x1 verification. Sections 1-5 and 7
+come from a fresh `recipe_db` loaded from the eleven cleaned course tables;
+section 6 measures the same data twice, on the x1 tier of the scale experiment,
+and §8 says why both configurations are reported. Raw outputs are in
+`docs/evidence/` ([evidence files](evidence/)).
 
 | Item | Value |
 |---|---|
 | Date | 2026-11-18 |
 | Server | PostgreSQL 17.12 (Postgres.app), `127.0.0.1:5432` |
 | Database | `recipe_db` (recreated for this run) |
-| Data | `part_a/data/clean/*.csv` (11 tables, SHA-256 pinned in `part_a/data/manifest.json`) |
+| Data | Eleven locally generated `part_a/data/clean/*.csv` files, SHA-256 pinned in Part A's `data/manifest.json` from the original run |
 | Scripts | `sql/schema.sql`, `part_a/sql/load_clean.sql`, `sql/index.sql` |
 | Database size | 53 MB (`pg_database_size`); `pg_relation_size` sums to 31 MB of tables and 13 MB of indexes, the difference being TOAST, free-space maps and the catalogs |
 
 ## 1. What was executed
+
+To repeat the standalone database load, run `python tools/prepare_data.py
+"/path/to/folder/with/the/five/course/CSVs"` from the repository root first: it
+checks the five inputs against the source checksum manifest and generates the
+cleaned CSVs. The commands below use the PostgreSQL 17 command-line tools and a
+login that may create a fresh `recipe_db` and own its tables. For the application
+stack with its read-only API role, use the integrated startup path instead.
+[Source checksums](../part_a/data/raw/MANIFEST.sha256) · [Application startup](../README.md)
 
 ```bash
 createdb -h 127.0.0.1 recipe_db
@@ -94,6 +103,8 @@ cannot reintroduce the defects Part A cleaned.
 | `idx_recipes_cuisine_category_time` | `recipes` | `btree (cuisine, category, total_time_minutes) INCLUDE (calories_per_serving, estimated_cost_usd, rating)` | 584 kB |
 | `idx_recipes_veg_gf_time` | `recipes` | `btree (total_time_minutes) WHERE is_vegetarian AND is_gluten_free` | 40 kB |
 | `idx_search_document_fts` | `recipe_search_document` | `gin (to_tsvector('english', search_document))` | 1.1 MB |
+
+With eleven primary-key indexes and the unique index on `ingredient_master.canonical_name`, the database has 16 index objects in total.
 
 Primary keys cover the remaining access paths (`ingredients (recipe_id, ...)`,
 the 1:1 extension tables, the two dimensions), so no further index was added.

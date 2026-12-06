@@ -6,7 +6,7 @@
 --
 -- Nothing here modifies data: section 5 issues two statements that the schema is
 -- supposed to reject, and both run inside BEGIN ... ROLLBACK, so the database
--- is unchanged when the script ends. Sections match docs/demo_runbook.md.
+-- is unchanged when the script ends. Sections match docs/demo/runbook.md.
 -- ===========================================================================
 
 \pset pager off

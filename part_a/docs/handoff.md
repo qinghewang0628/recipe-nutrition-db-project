@@ -2,13 +2,14 @@
 
 Person A to Persons B, C and D. This document fixes the interfaces so that
 downstream work does not depend on assumptions about the cleaned data.
+Paths in this document are relative to `part_a/` unless a command explicitly starts at the repository root. The CSV directories described below are generated locally.
 
 ---
 
 ## 0. Data flow at a glance
 
 ```
-archive-datasets/*.csv  (5 files, read-only)
+data/raw/*.csv  (5 local course inputs)
    -> etl/clean.py -> data/clean/*.csv (11 tables)
    -> etl/scale.py -> data/scales/{small,medium,large}/
    -> etl/seed.py  -> sql/load_*.sql, data/manifest.json
@@ -19,7 +20,7 @@ archive-datasets/*.csv  (5 files, read-only)
 
 ## 1. To Person B (database design and core queries)
 
-### Immediately usable
+### Files available after the full data build
 
 - `data/clean/` — eleven CSV tables with a header row, UTF-8 encoding,
   lowercase booleans and no embedded newlines.
@@ -47,15 +48,14 @@ archive-datasets/*.csv  (5 files, read-only)
 6. Do not treat `is_halal` as corrected. It is retained from the source with
    `is_halal_verifiable = false`; only the proxy is in the audit table.
 
-If `schema.sql` uses different table names, edit `TABLE_MAP` in
-`etl/seed.py` and rerun `make seed` to regenerate the loaders.
+The integrated [database schema](../../sql/schema.sql) uses the names in
+`etl/seed.py:TABLE_MAP`. From `part_a/`, `python make.py seed` regenerates the loaders.
 
 ### Limits on scale tiers
 
 Synthetic expansion supports index-scalability and execution-plan comparison
-only. It must not be used for accuracy, nutrition, or absolute comparison
-with the paper's results. State results as relative speed-up on this
-project's synthetic expansion.
+on the project catalogue. Report relative speed-ups across its three tiers.
+These expanded tiers do not provide independent nutrition or ranking-accuracy observations.
 
 ---
 
@@ -80,50 +80,28 @@ project's synthetic expansion.
 
 ## 3. To Person D (integration and submission)
 
-### Report
+### Evidence for the report and demo
 
-- The English final report for Part A is `report/PartA_Final_Report.docx`
-  with a Markdown source at `report/PartA_Final_Report.md`.
-- Figures and tables should follow the list in `docs/data_profile.md`
-  section 7, with consistent captions and a stated data source.
-- Every numeric claim must trace to `docs/profile_metrics.md`.
+The original standalone Part A handoff included a report draft and video scripts. The source repository provides [field profiles](data_profile.md), [before/after metrics](profile_metrics.md), [cleaning rules](cleaning_rules.md) and the [verification report](verification_report.md). The integrated application screenshots and API checks are in the [frontend integration record](../../docs/integration/README.md).
 
-### Video
+Member A’s demonstration covers the source data, important quality defects, the before/after comparison and the reproducible build. Member B’s measurements cover indexes and query performance. The final team report and demonstration video are delivered separately.
 
-- `video/demo_walkthrough.md` is the full demonstration runbook.
-- `video/presentation_script.md` is the 87-second verbatim English script.
-- Person A's segment covers data source and quality conclusions, the
-  before/after comparison, and the one-command rebuild. Performance charts
-  belong to Person B's segment.
-- Upload the final video to a publicly accessible drive and place the link
-  in the group report's deliverables section.
+### GitHub package
 
-### GitHub
+The source archive contains the five raw file fingerprints, the transformation code and SQL loaders. Use the locally authorised CSVs to generate mappings, the clean tables and the scale tiers. Local archives produced by `python make.py pack` can be restored with `python make.py unpack`; both commands run from `part_a/`.
 
-- Raw course CSVs are excluded by `.gitignore` (licence unconfirmed). Only
-  `data/raw/MANIFEST.sha256` and `NOTICE.md` are committed.
-- Three scale CSVs above 50 MB are committed as `.csv.gz`. Run
-  `make unpack` after cloning, or `make scale` to rebuild.
-- Confirm the dataset licence with the instructor before making the
-  repository public.
+## 4. Reproduction
 
----
+Start from the **repository root** with the five course inputs in one folder:
 
-## 4. Reproduction for any reviewer
-
-```bash
-# 1. Place the five course CSVs in ../archive-datasets/ or data/raw/
-# 2. From the repository root:
+```sh
+python tools/prepare_data.py "/path/to/course/CSVs"
+cd part_a
 python make.py seed
 python make.py test
-# 3. Optional: after schema.sql has been applied,
-python make.py load DATABASE_URL=postgres://user:pwd@localhost:5432/recipes
 ```
 
-`data/manifest.json` lists row counts, byte counts and SHA-256 values for
-every output, so a reviewer can confirm an exact reconstruction.
-
----
+The first command prepares x1 for the application. The final two regenerate and verify the full data-engineering outputs, including scales and `part_a/data/manifest.json`. For database startup and loading, see the [application README](../../README.md).
 
 ## 5. Explicitly out of scope for Person A
 

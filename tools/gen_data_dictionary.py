@@ -14,13 +14,15 @@ Exit status is non-zero when a column has no curated description (or a
 description refers to a column that no longer exists), which is the intended way
 to notice that the schema changed.
 """
+import os
 import re
 import subprocess
 import sys
+from pathlib import Path
 
-DB = "recipe_db"
-PSQL = ["psql", "-h", "127.0.0.1", "-d", DB, "-At", "-F", "\x1f", "-q", "-c"]
-OUT = "docs/data_dictionary.md"
+DB = os.environ.get("PGDATABASE", "recipe_db")
+PSQL = [os.environ.get("PSQL", "psql"), "-X", "-d", DB, "-At", "-F", "\x1f", "-q", "-c"]
+OUT = Path(__file__).resolve().parents[1] / "docs" / "data_dictionary.md"
 
 TABLES = [
     ("cuisines", "cuisine"),
@@ -47,7 +49,10 @@ NOT_INDEXED = {
 
 
 def q(sql):
-    out = subprocess.run(PSQL + [sql], capture_output=True, text=True, check=True).stdout
+    env = dict(os.environ, PGCLIENTENCODING="UTF8")
+    env.setdefault("PGHOST", "127.0.0.1")
+    out = subprocess.run(PSQL + [sql], capture_output=True, encoding="utf-8",
+                         errors="replace", env=env, check=True).stdout
     return [r.split("\x1f") for r in out.splitlines() if r]
 
 

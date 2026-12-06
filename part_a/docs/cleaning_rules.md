@@ -124,7 +124,7 @@ scale factor are recorded per recipe in `data/profile/clipped_recipes.csv`.
 
 Deletion was rejected because the performance experiment requires the exact
 9,997-recipe baseline and strict 1x/5x/20x multiples. The 1,200 g value is a
-domain threshold, not a constant from the reproduced paper.
+threshold chosen for this dataset.
 
 ---
 
@@ -176,7 +176,7 @@ all 9,997 recipes.
 
 ---
 
-## Deviations from the source data and the reproduced paper
+## Data preparation decisions
 
 | # | Deviation | Reason |
 |---|---|---|

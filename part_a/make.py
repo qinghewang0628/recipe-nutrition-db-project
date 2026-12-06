@@ -62,7 +62,8 @@ def main(argv: list[str]) -> int:
         if not url:
             print("Set DATABASE_URL, e.g. make load DATABASE_URL=postgres://user:pwd@localhost:5432/recipes")
             return 1
-        return run(["psql", url, "-f", "sql/load_clean.sql"])
+        print("Loading sql/load_clean.sql into the configured database.", flush=True)
+        return subprocess.call(["psql", url, "-f", "sql/load_clean.sql"])
     print(f"Unknown target: {target}\n\n{HELP}")
     return 2
 

@@ -7,7 +7,7 @@
 -- a statement, press Ctrl+Enter - on macOS that is Cmd+Return - to run that ONE
 -- statement; the result appears in the grid under the editor.
 --
--- The sections match tour.sql and docs/demo_runbook.md, so the narration does
+-- The sections match tour.sql and docs/demo/runbook.md, so the narration does
 -- not change:
 --   1  the eleven tables and the exact counts
 --   2  what one table enforces: its constraints, then the four indexes

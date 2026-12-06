@@ -155,8 +155,8 @@ def check(path):
 def main():
     root = pathlib.Path(__file__).resolve().parent.parent
     failed = False
-    for name in ("report--partB.docx", "report--partB-zh.docx"):
-        path = root / name
+    for name in ("PartB-chapter-en.docx", "PartB-chapter-zh.docx"):
+        path = root / "report" / name
         if not path.exists():
             print("MISSING %s" % name)
             failed = True

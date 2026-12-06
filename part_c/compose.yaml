@@ -1,0 +1,37 @@
+name: dsc5003-person-c
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: recipe_person_c
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a local admin password}
+      RECIPE_READER_PASSWORD: ${RECIPE_READER_PASSWORD:?Set a local alphanumeric reader password}
+    volumes:
+      - person_c_pg:/var/lib/postgresql/data
+      - ../sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./container/load.sql:/docker-entrypoint-initdb.d/02-load.sql:ro
+      - ../sql/index.sql:/docker-entrypoint-initdb.d/03-index.sql:ro
+      - ./container/reader.sql:/docker-entrypoint-initdb.d/04-reader.sql:ro
+      - ../part_a/data/clean:/inputs/part_a/data/clean:ro
+      - ../part_a/sql/load_clean.sql:/inputs/part_a/sql/load_clean.sql:ro
+    ports: ["127.0.0.1:${PERSON_C_DB_PORT:-55433}:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d recipe_person_c"]
+      interval: 3s
+      timeout: 3s
+      retries: 50
+  api:
+    build: .
+    volumes:
+      - ../frontend/dist:/service/frontend/dist:ro
+      - ../part_a/data/mappings/ingredient_synonyms.csv:/service/part_a/data/mappings/ingredient_synonyms.csv:ro
+    environment:
+      DATABASE_URL: postgresql://recipe_reader:${RECIPE_READER_PASSWORD}@db:5432/recipe_person_c
+      UI_ORIGINS: ${UI_ORIGINS:-}
+    ports: ["127.0.0.1:${PERSON_C_API_PORT:-8503}:8503"]
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  person_c_pg:
+

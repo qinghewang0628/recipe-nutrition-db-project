@@ -1,0 +1,1286 @@
+[
+  {
+    "method": "GET",
+    "path": "/health",
+    "request": null,
+    "status": 200,
+    "elapsed_ms": 120.903,
+    "response": {
+      "status": "ok",
+      "recipes": 9997
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/search/ingredients",
+    "request": {
+      "wanted": [
+        "Tomato",
+        "Paneer",
+        "Cardamom"
+      ],
+      "min_match": 2,
+      "limit": 10
+    },
+    "status": 200,
+    "elapsed_ms": 88.729,
+    "response": {
+      "count": 10,
+      "first": [
+        {
+          "recipe_id": "RCP03285",
+          "recipe_name": "Samosa",
+          "cuisine": "Indian",
+          "category": "Main Course",
+          "total_time_minutes": 128,
+          "calories_per_serving": 556,
+          "matched_ingredients": 3,
+          "ingredient_count": 7,
+          "matched_share": 0.429,
+          "weighted_score": 9.701,
+          "coverage": 1.0
+        }
+      ],
+      "next_offset": 10
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/search/filter",
+    "request": {
+      "cuisine": "Indian",
+      "max_total_minutes": 90,
+      "max_cost_usd": 10,
+      "min_calories": 200,
+      "max_calories": 600,
+      "spice_level": "Medium",
+      "min_rating": 4,
+      "want_vegetarian": true,
+      "want_gluten_free": true,
+      "exclude_allergens": [
+        "peanut",
+        "shellfish"
+      ]
+    },
+    "status": 200,
+    "elapsed_ms": 75.731,
+    "response": {
+      "count": 14,
+      "first": [
+        {
+          "recipe_id": "RCP06432",
+          "recipe_name": "Indian Snacks Special 517",
+          "cuisine": "Indian",
+          "category": "Snacks",
+          "total_time_minutes": 82,
+          "calories_per_serving": 316,
+          "difficulty": "Hard",
+          "spice_level": "Medium",
+          "estimated_cost_usd": 6.07,
+          "rating": 4.9,
+          "review_count": 3453,
+          "allergens": "milk|tree_nuts"
+        }
+      ],
+      "next_offset": null
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/search/text",
+    "request": {
+      "user_query": "chicken curry"
+    },
+    "status": 200,
+    "elapsed_ms": 117.972,
+    "response": {
+      "count": 20,
+      "first": [
+        {
+          "recipe_id": "RCP04535",
+          "recipe_name": "Butter Chicken",
+          "cuisine": "Indian",
+          "category": "Bread",
+          "total_time_minutes": 56,
+          "rank": 0.15364,
+          "headline": "<b>Chicken</b> <b>Curry</b> Leaves Garlic Milk Onion Salt Wash"
+        }
+      ],
+      "next_offset": 20
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/recipes/RCP00001",
+    "request": null,
+    "status": 200,
+    "elapsed_ms": 81.149,
+    "response": {
+      "recipe_id": "RCP00001",
+      "recipe_name": "Sajji",
+      "servings": 7,
+      "nutrition_status": "consistent",
+      "calories": 500.0,
+      "ingredients": 11,
+      "steps": 9
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/shopping-list",
+    "request": {
+      "items": [
+        {
+          "recipe_id": "RCP00001",
+          "servings": 7
+        },
+        {
+          "recipe_id": "RCP00002",
+          "servings": 2
+        }
+      ],
+      "prices": [
+        {
+          "canonical_id": "ING_ONION",
+          "unit": "medium",
+          "usd_per_unit": 0.5
+        }
+      ]
+    },
+    "status": 200,
+    "elapsed_ms": 72.478,
+    "response": {
+      "cost_complete": false,
+      "priced_subtotal_usd": 2.0,
+      "total_cost_usd": null,
+      "priced_lines": [
+        {
+          "canonical_id": "ING_ONION",
+          "name": "Onion",
+          "unit": "medium",
+          "quantity": 4.0,
+          "unit_price_usd": 0.5,
+          "cost_usd": 2.0
+        }
+      ],
+      "unknown_examples": [
+        {
+          "recipe_id": "RCP00001",
+          "canonical_id": "ING_SALT",
+          "name": "Salt",
+          "quantity": null,
+          "raw": "to taste",
+          "reason": "TO_TASTE"
+        }
+      ]
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/meal-plan",
+    "request": {
+      "items": [
+        {
+          "recipe_id": "RCP00001",
+          "servings": 7
+        },
+        {
+          "recipe_id": "RCP00002",
+          "servings": 2
+        }
+      ]
+    },
+    "status": 200,
+    "elapsed_ms": 65.789,
+    "response": {
+      "requested_servings": 9.0,
+      "nutrition_totals": {
+        "calories": 4028.0,
+        "protein_g": 401.0,
+        "carbohydrates_g": 534.0,
+        "fat_g": 238.0,
+        "fiber_g": 96.0,
+        "sugar_g": 148.0,
+        "sodium_mg": 5707.0,
+        "cholesterol_mg": 601.0,
+        "vitamin_a_percent": 93.0,
+        "vitamin_c_percent": 308.0,
+        "calcium_percent": 116.0,
+        "iron_percent": 333.0
+      },
+      "issues": [],
+      "estimated_recipe_cost_usd": 19.99
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/ingredients",
+    "request": null,
+    "status": 200,
+    "elapsed_ms": 62.434,
+    "response": {
+      "count": 57,
+      "first": [
+        {
+          "canonical_id": "ING_ALMONDS",
+          "canonical_name": "Almonds"
+        }
+      ]
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/browse",
+    "request": {
+      "filters": {
+        "cuisine": "Indian",
+        "max_total_minutes": 90,
+        "exclude_allergens": [
+          "peanut"
+        ]
+      },
+      "search": {
+        "wanted": [
+          "Tomato",
+          "Paneer",
+          "Cardamom"
+        ],
+        "min_match": 2,
+        "limit": 4,
+        "offset": 0
+      },
+      "within_ingredients_text": "curry"
+    },
+    "status": 200,
+    "elapsed_ms": 100.949,
+    "response": {
+      "count": 4,
+      "first": [
+        {
+          "recipe_id": "RCP03192",
+          "recipe_name": "Naan",
+          "cuisine": "Indian",
+          "category": "Main Course",
+          "total_time_minutes": 90,
+          "calories_per_serving": 548,
+          "matched_ingredients": 2,
+          "ingredient_count": 13,
+          "matched_share": 0.154,
+          "weighted_score": 7.374,
+          "coverage": 0.76
+        }
+      ],
+      "next_offset": 4
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/browse",
+    "request": {
+      "filters": {
+        "cuisine": "Indian",
+        "max_total_minutes": 90,
+        "exclude_allergens": [
+          "peanut"
+        ]
+      },
+      "search": {
+        "wanted": [
+          "Tomato",
+          "Paneer",
+          "Cardamom"
+        ],
+        "min_match": 2,
+        "limit": 4,
+        "offset": 4
+      },
+      "within_ingredients_text": "curry"
+    },
+    "status": 200,
+    "elapsed_ms": 100.916,
+    "response": {
+      "count": 3,
+      "first": [
+        {
+          "recipe_id": "RCP05618",
+          "recipe_name": "Idli",
+          "cuisine": "Indian",
+          "category": "Beverages",
+          "total_time_minutes": 49,
+          "calories_per_serving": 634,
+          "matched_ingredients": 2,
+          "ingredient_count": 14,
+          "matched_share": 0.143,
+          "weighted_score": 6.064,
+          "coverage": 0.625
+        }
+      ],
+      "next_offset": null
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/browse",
+    "request": {
+      "filters": {
+        "cuisine": "Indian",
+        "max_total_minutes": 90,
+        "exclude_allergens": [
+          "peanut"
+        ]
+      },
+      "search": {
+        "user_query": "curry",
+        "limit": 4,
+        "offset": 0
+      },
+      "within_ingredients_text": null
+    },
+    "status": 200,
+    "elapsed_ms": 101.931,
+    "response": {
+      "count": 4,
+      "first": [
+        {
+          "recipe_id": "RCP03027",
+          "recipe_name": "Tandoori Chicken",
+          "cuisine": "Indian",
+          "category": "Main Course",
+          "total_time_minutes": 69,
+          "rank": 0.05731,
+          "headline": "<b>Curry</b> Leaves Fenugreek Leaves Garlic Ghee Onion Salt"
+        }
+      ],
+      "next_offset": 4
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/browse",
+    "request": {
+      "filters": {
+        "cuisine": "Indian",
+        "max_total_minutes": 90,
+        "exclude_allergens": [
+          "peanut"
+        ]
+      },
+      "search": {
+        "user_query": "curry",
+        "limit": 4,
+        "offset": 4
+      },
+      "within_ingredients_text": null
+    },
+    "status": 200,
+    "elapsed_ms": 91.672,
+    "response": {
+      "count": 4,
+      "first": [
+        {
+          "recipe_id": "RCP03130",
+          "recipe_name": "Indian Main Course Special 130",
+          "cuisine": "Indian",
+          "category": "Main Course",
+          "total_time_minutes": 80,
+          "rank": 0.05731,
+          "headline": "<b>Curry</b> Leaves Garlic Mint Leaves Mustard Seeds Onion"
+        }
+      ],
+      "next_offset": 8
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/filters",
+    "request": null,
+    "status": 200,
+    "elapsed_ms": 77.71,
+    "response": {
+      "cuisine": [
+        "Afghan",
+        "Bangladeshi",
+        "Fusion",
+        "Indian",
+        "Pakistani"
+      ],
+      "category": [
+        "Appetizers",
+        "Beverages",
+        "Bread",
+        "Desserts",
+        "Fish Dishes",
+        "Indo-Chinese",
+        "Main Course",
+        "Modern Fusion",
+        "Rice Dishes",
+        "Snacks",
+        "Street Food"
+      ],
+      "spice_level": [
+        "Hot",
+        "Medium",
+        "Mild",
+        "Very Hot"
+      ],
+      "difficulty": [
+        "Easy",
+        "Hard",
+        "Medium"
+      ],
+      "cuisine_categories": {
+        "Afghan": [
+          "Appetizers",
+          "Bread",
+          "Desserts",
+          "Main Course",
+          "Rice Dishes"
+        ],
+        "Bangladeshi": [
+          "Desserts",
+          "Fish Dishes",
+          "Main Course",
+          "Rice Dishes",
+          "Snacks"
+        ],
+        "Fusion": [
+          "Indo-Chinese",
+          "Modern Fusion",
+          "Street Food"
+        ],
+        "Indian": [
+          "Appetizers",
+          "Beverages",
+          "Bread",
+          "Desserts",
+          "Main Course",
+          "Snacks"
+        ],
+        "Pakistani": [
+          "Appetizers",
+          "Beverages",
+          "Bread",
+          "Desserts",
+          "Main Course",
+          "Street Food"
+        ]
+      },
+      "exclude_allergens": [
+        "gluten",
+        "milk",
+        "egg",
+        "fish",
+        "shellfish",
+        "tree_nuts",
+        "sesame",
+        "soy",
+        "mustard",
+        "peanut"
+      ],
+      "price_units": [
+        "g",
+        "ml",
+        "cloves",
+        "medium",
+        "piece"
+      ]
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/ingredients/ING_WHEAT_FLOUR",
+    "request": null,
+    "status": 200,
+    "elapsed_ms": 76.297,
+    "response": {
+      "canonical_id": "ING_WHEAT_FLOUR",
+      "canonical_name": "Wheat Flour",
+      "category": "Grains",
+      "allergens": "gluten",
+      "is_animal": false,
+      "is_meat_fish": false,
+      "is_gluten_source": true,
+      "note": null,
+      "statistics": {
+        "canonical_id": "ING_WHEAT_FLOUR",
+        "canonical_name": "Wheat Flour",
+        "doc_freq": 2673,
+        "total_recipes": 9997,
+        "idf": 2.31881,
+        "idf_norm": 0.481705,
+        "rarity_rank": 54,
+        "avg_approx_g": 418.43,
+        "share_pct": 26.738
+      },
+      "aliases": [
+        "All-Purpose Flour",
+        "Wheat Flour",
+        "all purpose flour",
+        "atta",
+        "flour",
+        "maida",
+        "whole wheat flour"
+      ]
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/ingredients?term=all-purpose%20flour",
+    "request": null,
+    "status": 200,
+    "elapsed_ms": 63.82,
+    "response": {
+      "count": 1,
+      "first": [
+        {
+          "canonical_id": "ING_WHEAT_FLOUR",
+          "canonical_name": "Wheat Flour"
+        }
+      ]
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/recipes/RCP00001?pantry=ING_ONION&pantry=ING_GARLIC",
+    "request": null,
+    "status": 200,
+    "elapsed_ms": 73.985,
+    "response": {
+      "recipe_id": "RCP00001",
+      "recipe_name": "Sajji",
+      "servings": 7,
+      "nutrition_status": "consistent",
+      "calories": 500.0,
+      "ingredients": 11,
+      "steps": 9
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/meal-plan",
+    "request": {
+      "items": [
+        {
+          "recipe_id": "RCP00001",
+          "servings": 0.125
+        }
+      ]
+    },
+    "status": 200,
+    "elapsed_ms": 64.356,
+    "response": {
+      "requested_servings": 0.125,
+      "nutrition_totals": {
+        "calories": 62.5,
+        "protein_g": 5.625,
+        "carbohydrates_g": 6.75,
+        "fat_g": 3.5,
+        "fiber_g": 1.25,
+        "sugar_g": 2.25,
+        "sodium_mg": 86.375,
+        "cholesterol_mg": 10.375,
+        "vitamin_a_percent": 1.125,
+        "vitamin_c_percent": 3.75,
+        "calcium_percent": 1.25,
+        "iron_percent": 4.875
+      },
+      "issues": [],
+      "estimated_recipe_cost_usd": 0.16
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/ingredients/DOES_NOT_EXIST",
+    "request": null,
+    "status": 404,
+    "elapsed_ms": 61.849,
+    "response": {
+      "detail": "Unknown canonical ingredient"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/browse",
+    "request": {
+      "search": {
+        "user_query": "curry"
+      },
+      "filters": {
+        "offset": 1
+      }
+    },
+    "status": 422,
+    "elapsed_ms": 1.259,
+    "response": {
+      "detail": [
+        {
+          "type": "extra_forbidden",
+          "loc": [
+            "body",
+            "filters",
+            "offset"
+          ],
+          "msg": "Extra inputs are not permitted",
+          "input": 1
+        }
+      ]
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/browse",
+    "request": {
+      "search": {
+        "user_query": "curry"
+      },
+      "within_ingredients_text": "salt"
+    },
+    "status": 422,
+    "elapsed_ms": 1.125,
+    "response": {
+      "detail": [
+        {
+          "type": "value_error",
+          "loc": [
+            "body"
+          ],
+          "msg": "Value error, within_ingredients_text applies to ingredient search",
+          "input": {
+            "search": {
+              "user_query": "curry"
+            },
+            "within_ingredients_text": "salt"
+          },
+          "ctx": {
+            "error": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/search/ingredients",
+    "request": {
+      "wanted": [
+        "Tomato",
+        "Paneer",
+        "Cardamom"
+      ],
+      "min_match": 2,
+      "limit": 2
+    },
+    "status": 200,
+    "elapsed_ms": 79.246,
+    "response": {
+      "count": 2,
+      "first": [
+        {
+          "recipe_id": "RCP03285",
+          "recipe_name": "Samosa",
+          "cuisine": "Indian",
+          "category": "Main Course",
+          "total_time_minutes": 128,
+          "calories_per_serving": 556,
+          "matched_ingredients": 3,
+          "ingredient_count": 7,
+          "matched_share": 0.429,
+          "weighted_score": 9.701,
+          "coverage": 1.0
+        }
+      ],
+      "next_offset": 2
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/search/ingredients",
+    "request": {
+      "wanted": [
+        "Tomato",
+        "Paneer",
+        "Cardamom"
+      ],
+      "min_match": 2,
+      "limit": 2,
+      "offset": 2
+    },
+    "status": 200,
+    "elapsed_ms": 78.766,
+    "response": {
+      "count": 2,
+      "first": [
+        {
+          "recipe_id": "RCP00641",
+          "recipe_name": "Pakistani Appetizers Special 141",
+          "cuisine": "Pakistani",
+          "category": "Appetizers",
+          "total_time_minutes": 74,
+          "calories_per_serving": 392,
+          "matched_ingredients": 3,
+          "ingredient_count": 11,
+          "matched_share": 0.273,
+          "weighted_score": 9.701,
+          "coverage": 1.0
+        }
+      ],
+      "next_offset": 4
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/search/ingredients",
+    "request": {
+      "wanted": [
+        "Tomato",
+        "Paneer",
+        "Cardamom"
+      ],
+      "min_match": 2,
+      "limit": 10,
+      "offset": 100000
+    },
+    "status": 200,
+    "elapsed_ms": 86.344,
+    "response": {
+      "count": 0,
+      "first": [],
+      "next_offset": null
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/search/filter",
+    "request": {
+      "cuisine": "Indian",
+      "max_total_minutes": 90,
+      "max_cost_usd": 10,
+      "min_calories": 200,
+      "max_calories": 600,
+      "spice_level": "Medium",
+      "min_rating": 4,
+      "want_vegetarian": true,
+      "want_gluten_free": true,
+      "exclude_allergens": [
+        "peanut",
+        "shellfish"
+      ],
+      "limit": 2
+    },
+    "status": 200,
+    "elapsed_ms": 66.936,
+    "response": {
+      "count": 2,
+      "first": [
+        {
+          "recipe_id": "RCP06432",
+          "recipe_name": "Indian Snacks Special 517",
+          "cuisine": "Indian",
+          "category": "Snacks",
+          "total_time_minutes": 82,
+          "calories_per_serving": 316,
+          "difficulty": "Hard",
+          "spice_level": "Medium",
+          "estimated_cost_usd": 6.07,
+          "rating": 4.9,
+          "review_count": 3453,
+          "allergens": "milk|tree_nuts"
+        }
+      ],
+      "next_offset": 2
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/search/filter",
+    "request": {
+      "cuisine": "Indian",
+      "max_total_minutes": 90,
+      "max_cost_usd": 10,
+      "min_calories": 200,
+      "max_calories": 600,
+      "spice_level": "Medium",
+      "min_rating": 4,
+      "want_vegetarian": true,
+      "want_gluten_free": true,
+      "exclude_allergens": [
+        "peanut",
+        "shellfish"
+      ],
+      "limit": 2,
+      "offset": 2
+    },
+    "status": 200,
+    "elapsed_ms": 71.005,
+    "response": {
+      "count": 2,
+      "first": [
+        {
+          "recipe_id": "RCP05805",
+          "recipe_name": "Vindaloo",
+          "cuisine": "Indian",
+          "category": "Beverages",
+          "total_time_minutes": 60,
+          "calories_per_serving": 580,
+          "difficulty": "Easy",
+          "spice_level": "Medium",
+          "estimated_cost_usd": 2.59,
+          "rating": 4.9,
+          "review_count": 1560,
+          "allergens": "milk|sesame|soy"
+        }
+      ],
+      "next_offset": 4
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/search/filter",
+    "request": {
+      "cuisine": "Indian",
+      "max_total_minutes": 90,
+      "max_cost_usd": 10,
+      "min_calories": 200,
+      "max_calories": 600,
+      "spice_level": "Medium",
+      "min_rating": 4,
+      "want_vegetarian": true,
+      "want_gluten_free": true,
+      "exclude_allergens": [
+        "peanut",
+        "shellfish"
+      ],
+      "offset": 100000
+    },
+    "status": 200,
+    "elapsed_ms": 64.531,
+    "response": {
+      "count": 0,
+      "first": [],
+      "next_offset": null
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/search/text",
+    "request": {
+      "user_query": "chicken curry",
+      "limit": 2
+    },
+    "status": 200,
+    "elapsed_ms": 98.932,
+    "response": {
+      "count": 2,
+      "first": [
+        {
+          "recipe_id": "RCP04535",
+          "recipe_name": "Butter Chicken",
+          "cuisine": "Indian",
+          "category": "Bread",
+          "total_time_minutes": 56,
+          "rank": 0.15364,
+          "headline": "<b>Chicken</b> <b>Curry</b> Leaves Garlic Milk Onion Salt Wash"
+        }
+      ],
+      "next_offset": 2
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/search/text",
+    "request": {
+      "user_query": "chicken curry",
+      "limit": 2,
+      "offset": 2
+    },
+    "status": 200,
+    "elapsed_ms": 108.508,
+    "response": {
+      "count": 2,
+      "first": [
+        {
+          "recipe_id": "RCP04069",
+          "recipe_name": "Butter Chicken",
+          "cuisine": "Indian",
+          "category": "Appetizers",
+          "total_time_minutes": 136,
+          "rank": 0.14922,
+          "headline": "<b>Chicken</b> Cinnamon <b>Curry</b> Leaves Fenugreek Leaves Garlic Onion"
+        }
+      ],
+      "next_offset": 4
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/search/text",
+    "request": {
+      "user_query": "chicken curry",
+      "offset": 100000
+    },
+    "status": 200,
+    "elapsed_ms": 111.19,
+    "response": {
+      "count": 0,
+      "first": [],
+      "next_offset": null
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/search/ingredients",
+    "request": {
+      "wanted": [
+        "NoSuchIngredient"
+      ]
+    },
+    "status": 200,
+    "elapsed_ms": 169.089,
+    "response": {
+      "count": 0,
+      "first": [],
+      "next_offset": null
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/search/filter",
+    "request": {
+      "cuisine": "NoSuchCuisine"
+    },
+    "status": 200,
+    "elapsed_ms": 63.98,
+    "response": {
+      "count": 0,
+      "first": [],
+      "next_offset": null
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/search/text",
+    "request": {
+      "user_query": "zxqzzxq"
+    },
+    "status": 200,
+    "elapsed_ms": 74.236,
+    "response": {
+      "count": 0,
+      "first": [],
+      "next_offset": null
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/search/ingredients",
+    "request": {
+      "wanted": []
+    },
+    "status": 422,
+    "elapsed_ms": 1.084,
+    "response": {
+      "detail": [
+        {
+          "type": "too_short",
+          "loc": [
+            "body",
+            "wanted"
+          ],
+          "msg": "List should have at least 1 item after validation, not 0",
+          "input": [],
+          "ctx": {
+            "field_type": "List",
+            "min_length": 1,
+            "actual_length": 0
+          }
+        }
+      ]
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/search/ingredients",
+    "request": {
+      "wanted": [
+        "Tomato",
+        "Paneer",
+        "Cardamom"
+      ],
+      "min_match": 4,
+      "limit": 10
+    },
+    "status": 422,
+    "elapsed_ms": 1.042,
+    "response": {
+      "detail": [
+        {
+          "type": "value_error",
+          "loc": [
+            "body"
+          ],
+          "msg": "Value error, min_match exceeds distinct wanted ingredients",
+          "input": {
+            "wanted": [
+              "Tomato",
+              "Paneer",
+              "Cardamom"
+            ],
+            "min_match": 4,
+            "limit": 10
+          },
+          "ctx": {
+            "error": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/search/filter",
+    "request": {
+      "min_calories": 500,
+      "max_calories": 200
+    },
+    "status": 422,
+    "elapsed_ms": 0.828,
+    "response": {
+      "detail": [
+        {
+          "type": "value_error",
+          "loc": [
+            "body"
+          ],
+          "msg": "Value error, min_calories exceeds max_calories",
+          "input": {
+            "min_calories": 500,
+            "max_calories": 200
+          },
+          "ctx": {
+            "error": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/search/filter",
+    "request": {
+      "exclude_allergens": [
+        "unrecognised"
+      ]
+    },
+    "status": 422,
+    "elapsed_ms": 0.788,
+    "response": {
+      "detail": [
+        {
+          "type": "literal_error",
+          "loc": [
+            "body",
+            "exclude_allergens",
+            0
+          ],
+          "msg": "Input should be 'gluten', 'milk', 'egg', 'fish', 'shellfish', 'tree_nuts', 'sesame', 'soy', 'mustard' or 'peanut'",
+          "input": "unrecognised",
+          "ctx": {
+            "expected": "'gluten', 'milk', 'egg', 'fish', 'shellfish', 'tree_nuts', 'sesame', 'soy', 'mustard' or 'peanut'"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/search/text",
+    "request": {
+      "user_query": " "
+    },
+    "status": 422,
+    "elapsed_ms": 0.777,
+    "response": {
+      "detail": [
+        {
+          "type": "string_too_short",
+          "loc": [
+            "body",
+            "user_query"
+          ],
+          "msg": "String should have at least 1 character",
+          "input": " ",
+          "ctx": {
+            "min_length": 1
+          }
+        }
+      ]
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/search/text",
+    "request": {
+      "user_query": "chicken curry",
+      "offset": -1
+    },
+    "status": 422,
+    "elapsed_ms": 1.126,
+    "response": {
+      "detail": [
+        {
+          "type": "greater_than_equal",
+          "loc": [
+            "body",
+            "offset"
+          ],
+          "msg": "Input should be greater than or equal to 0",
+          "input": -1,
+          "ctx": {
+            "ge": 0
+          }
+        }
+      ]
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/search/text",
+    "request": {
+      "user_query": "chicken curry",
+      "limit": 101
+    },
+    "status": 422,
+    "elapsed_ms": 0.805,
+    "response": {
+      "detail": [
+        {
+          "type": "less_than_equal",
+          "loc": [
+            "body",
+            "limit"
+          ],
+          "msg": "Input should be less than or equal to 100",
+          "input": 101,
+          "ctx": {
+            "le": 100
+          }
+        }
+      ]
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/meal-plan",
+    "request": {
+      "items": []
+    },
+    "status": 422,
+    "elapsed_ms": 0.771,
+    "response": {
+      "detail": [
+        {
+          "type": "too_short",
+          "loc": [
+            "body",
+            "items"
+          ],
+          "msg": "List should have at least 1 item after validation, not 0",
+          "input": [],
+          "ctx": {
+            "field_type": "List",
+            "min_length": 1,
+            "actual_length": 0
+          }
+        }
+      ]
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/shopping-list",
+    "request": {
+      "items": [
+        {
+          "recipe_id": "RCP00001",
+          "servings": 0
+        }
+      ]
+    },
+    "status": 422,
+    "elapsed_ms": 2.576,
+    "response": {
+      "detail": [
+        {
+          "type": "greater_than",
+          "loc": [
+            "body",
+            "items",
+            0,
+            "servings"
+          ],
+          "msg": "Input should be greater than 0",
+          "input": 0,
+          "ctx": {
+            "gt": 0
+          }
+        }
+      ]
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/recipes/MISSING",
+    "request": null,
+    "status": 404,
+    "elapsed_ms": 65.431,
+    "response": {
+      "detail": {
+        "unknown_recipe_ids": [
+          "MISSING"
+        ]
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/meal-plan",
+    "request": {
+      "items": [
+        {
+          "recipe_id": "MISSING",
+          "servings": 1
+        }
+      ]
+    },
+    "status": 404,
+    "elapsed_ms": 63.728,
+    "response": {
+      "detail": {
+        "unknown_recipe_ids": [
+          "MISSING"
+        ]
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/shopping-list",
+    "request": {
+      "items": [
+        {
+          "recipe_id": "MISSING",
+          "servings": 1
+        }
+      ]
+    },
+    "status": 404,
+    "elapsed_ms": 66.565,
+    "response": {
+      "detail": {
+        "unknown_recipe_ids": [
+          "MISSING"
+        ]
+      }
+    }
+  }
+]

@@ -653,7 +653,7 @@ EN_BLOCKS = [
           "recipes; is_halal was never verified and is read from "
           "recipe_dietary_audit.halal_proxy; and cuisines.categories is a display string "
           "that q2 never filters on. The same seven rules are repeated in README.md and "
-          "HANDOFF.md so that the API and this report cannot drift from them."),
+          "docs/HANDOFF.md so that the API and this report cannot drift from them."),
     ("p", "Column names are copied verbatim from the CSV headers. Part A's loader "
           "addresses columns positionally and Part C maps entities field by field, so a "
           "rename would break both and buy nothing. The same reasoning fixes the version: "
@@ -1121,7 +1121,7 @@ ZH_BLOCKS = [
           "recipe_search_document.search_document；steps.estimated_time_minutes 不是时长"
           "指标（它在 9,997 条菜谱中只有 51 条与总时长一致）；is_halal 从未被验证，只能从 "
           "recipe_dietary_audit.halal_proxy 读取；cuisines.categories 是展示字符串，q2 绝不"
-          "拿它做筛选。这七条同时写在 README.md 与 HANDOFF.md 里，使 API 与本章不会各说各话。"),
+          "拿它做筛选。这七条同时写在 README.md 与 docs/HANDOFF.md 里，使 API 与本章不会各说各话。"),
     ("p", "列名逐字沿用 CSV 表头。Part A 的装载器按位置寻址列，Part C 按字段映射实体，改名会"
           "同时打断两者，且毫无收益。同样的理由也决定了版本策略：schema v1.0 冻结，之后的"
           "任何变更都要记录改了什么、为什么、影响谁、何时生效。新增对象——视图、API 自己的表、"
@@ -1405,8 +1405,8 @@ ZH_BLOCKS = [
 def main():
     root = pathlib.Path(__file__).resolve().parent.parent
     outputs = [
-        (EN_BLOCKS, root / "report--partB.docx"),
-        (ZH_BLOCKS, root / "report--partB-zh.docx"),
+        (EN_BLOCKS, root / "report" / "PartB-chapter-en.docx"),
+        (ZH_BLOCKS, root / "report" / "PartB-chapter-zh.docx"),
     ]
     for blocks, path in outputs:
         build(blocks, path)

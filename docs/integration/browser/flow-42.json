@@ -1,0 +1,98 @@
+{
+  "scenario": "Empty search, return to results, absent recipe, delayed response and recoverable service error",
+  "observed": "passed",
+  "completed_at": "2026-12-05T11:48:38.309Z",
+  "calls": [
+    {
+      "method": "GET",
+      "route": "/ingredients",
+      "status": 200,
+      "body": null,
+      "records": 57
+    },
+    {
+      "method": "GET",
+      "route": "/filters",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "POST",
+      "route": "/search/filter",
+      "status": 200,
+      "body": {
+        "max_total_minutes": "0",
+        "limit": 8,
+        "offset": 0
+      },
+      "records": 0,
+      "next_offset": null
+    },
+    {
+      "method": "POST",
+      "route": "/search/filter",
+      "status": 200,
+      "body": {
+        "limit": 8,
+        "offset": 0
+      },
+      "records": 8,
+      "first": "RCP03301",
+      "next_offset": 8
+    },
+    {
+      "method": "GET",
+      "route": "/recipes/NO_SUCH_RECIPE",
+      "status": 404,
+      "body": null,
+      "detail": {
+        "unknown_recipe_ids": [
+          "NO_SUCH_RECIPE"
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "route": "/ingredients",
+      "status": 200,
+      "body": null,
+      "records": 57
+    },
+    {
+      "method": "GET",
+      "route": "/filters",
+      "status": 200,
+      "body": null
+    },
+    {
+      "method": "POST",
+      "route": "/browse",
+      "status": 503,
+      "body": {
+        "search": {
+          "user_query": "chicken",
+          "limit": 8,
+          "offset": 0
+        },
+        "filters": {}
+      },
+      "detail": "Simulated outage"
+    },
+    {
+      "method": "POST",
+      "route": "/browse",
+      "status": 200,
+      "body": {
+        "search": {
+          "user_query": "chicken",
+          "limit": 8,
+          "offset": 0
+        },
+        "filters": {}
+      },
+      "records": 8,
+      "first": "RCP00007",
+      "next_offset": 8
+    }
+  ]
+}

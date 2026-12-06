@@ -1,0 +1,337 @@
+{
+  "executed_at_utc": "2026-12-05T11:33:00.758666+00:00",
+  "dataset": "x1",
+  "verification": "Live PostgreSQL and FastAPI over loopback HTTP",
+  "passed": 13,
+  "checks": [
+    {
+      "check": "filter equal-boundary page 1",
+      "path": "/search/filter",
+      "request": {
+        "min_protein_g": 45,
+        "max_protein_g": 45,
+        "min_fat_g": 28,
+        "max_fat_g": 28,
+        "limit": 1,
+        "offset": 0
+      },
+      "status": 200,
+      "observed": {
+        "ids": [
+          "RCP06822"
+        ],
+        "sql_reference_ids": [
+          "RCP06822"
+        ],
+        "qualifying_rows": 9,
+        "next_offset": 1
+      },
+      "passed": true
+    },
+    {
+      "check": "filter equal-boundary page 2",
+      "path": "/search/filter",
+      "request": {
+        "min_protein_g": 45,
+        "max_protein_g": 45,
+        "min_fat_g": 28,
+        "max_fat_g": 28,
+        "limit": 1,
+        "offset": 1
+      },
+      "status": 200,
+      "observed": {
+        "ids": [
+          "RCP02665"
+        ],
+        "sql_reference_ids": [
+          "RCP02665"
+        ],
+        "qualifying_rows": 9,
+        "next_offset": 2
+      },
+      "passed": true
+    },
+    {
+      "check": "browse equal-boundary page 1",
+      "path": "/browse",
+      "request": {
+        "filters": {
+          "min_protein_g": 45,
+          "max_protein_g": 45,
+          "min_fat_g": 28,
+          "max_fat_g": 28
+        },
+        "search": {
+          "wanted": [
+            "Onion"
+          ],
+          "limit": 1,
+          "offset": 0
+        }
+      },
+      "status": 200,
+      "observed": {
+        "ids": [
+          "RCP06822"
+        ],
+        "sql_reference_ids": [
+          "RCP06822"
+        ],
+        "qualifying_rows": 9,
+        "next_offset": 1
+      },
+      "passed": true
+    },
+    {
+      "check": "browse equal-boundary page 2",
+      "path": "/browse",
+      "request": {
+        "filters": {
+          "min_protein_g": 45,
+          "max_protein_g": 45,
+          "min_fat_g": 28,
+          "max_fat_g": 28
+        },
+        "search": {
+          "wanted": [
+            "Onion"
+          ],
+          "limit": 1,
+          "offset": 1
+        }
+      },
+      "status": 200,
+      "observed": {
+        "ids": [
+          "RCP06501"
+        ],
+        "sql_reference_ids": [
+          "RCP06501"
+        ],
+        "qualifying_rows": 9,
+        "next_offset": 2
+      },
+      "passed": true
+    },
+    {
+      "check": "Invalid numeric range",
+      "path": "/search/filter",
+      "request": {
+        "min_protein_g": 14,
+        "max_protein_g": 12
+      },
+      "status": 422,
+      "observed": {
+        "message": "Value error, Minimum protein exceeds maximum"
+      },
+      "passed": true
+    },
+    {
+      "check": "Invalid numeric range",
+      "path": "/search/filter",
+      "request": {
+        "min_fat_g": 10,
+        "max_fat_g": 2
+      },
+      "status": 422,
+      "observed": {
+        "message": "Value error, Minimum fat exceeds maximum"
+      },
+      "passed": true
+    },
+    {
+      "check": "Invalid numeric range",
+      "path": "/search/filter",
+      "request": {
+        "min_protein_g": -1
+      },
+      "status": 422,
+      "observed": {
+        "message": "Input should be greater than or equal to 0"
+      },
+      "passed": true
+    },
+    {
+      "check": "Invalid numeric range",
+      "path": "/search/filter",
+      "request": {
+        "max_fat_g": -1
+      },
+      "status": 422,
+      "observed": {
+        "message": "Input should be greater than or equal to 0"
+      },
+      "passed": true
+    },
+    {
+      "check": "Valid filters with no matches",
+      "path": "/search/filter",
+      "request": {
+        "min_protein_g": 1000
+      },
+      "status": 200,
+      "observed": {
+        "count": 0,
+        "next_offset": null
+      },
+      "passed": true
+    },
+    {
+      "check": "All ingredients, four priced onions",
+      "path": "/shopping-list",
+      "request": {
+        "items": [
+          {
+            "recipe_id": "RCP00001",
+            "servings": 7
+          },
+          {
+            "recipe_id": "RCP00002",
+            "servings": 2
+          }
+        ],
+        "prices": [
+          {
+            "canonical_id": "ING_ONION",
+            "unit": "medium",
+            "usd_per_unit": 0.5
+          }
+        ]
+      },
+      "status": 200,
+      "observed": {
+        "onion_quantity": 4.0,
+        "onion_unit": "medium",
+        "priced_subtotal_usd": 2.0,
+        "total_cost_usd": null
+      },
+      "passed": true
+    },
+    {
+      "check": "Owned quantified and to-taste ingredients excluded before pricing",
+      "path": "/shopping-list",
+      "request": {
+        "items": [
+          {
+            "recipe_id": "RCP00001",
+            "servings": 7
+          },
+          {
+            "recipe_id": "RCP00002",
+            "servings": 2
+          }
+        ],
+        "prices": [
+          {
+            "canonical_id": "ING_ONION",
+            "unit": "medium",
+            "usd_per_unit": 0.5
+          }
+        ],
+        "pantry": [
+          "ING_ONION",
+          "ING_SALT"
+        ]
+      },
+      "status": 200,
+      "observed": {
+        "remaining_distinct_ingredients": 12,
+        "priced_subtotal_usd": null,
+        "total_cost_usd": null
+      },
+      "passed": true
+    },
+    {
+      "check": "Remaining priced onion is the complete bill",
+      "path": "/shopping-list",
+      "request": {
+        "items": [
+          {
+            "recipe_id": "RCP00001",
+            "servings": 7
+          },
+          {
+            "recipe_id": "RCP00002",
+            "servings": 2
+          }
+        ],
+        "prices": [
+          {
+            "canonical_id": "ING_ONION",
+            "unit": "medium",
+            "usd_per_unit": 0.5
+          }
+        ],
+        "pantry": [
+          "ING_BUTTER",
+          "ING_CHICKEN",
+          "ING_CHICKPEA_FLOUR",
+          "ING_FENUGREEK_LEAVES",
+          "ING_GARLIC",
+          "ING_MUSTARD_SEEDS",
+          "ING_MUTTON",
+          "ING_OIL",
+          "ING_PANEER",
+          "ING_SALT",
+          "ING_SHRIMP",
+          "ING_SUGAR",
+          "ING_WHEAT_FLOUR"
+        ]
+      },
+      "status": 200,
+      "observed": {
+        "cost_complete": true,
+        "total_cost_usd": 2.0
+      },
+      "passed": true
+    },
+    {
+      "check": "Entire basket already in pantry",
+      "path": "/shopping-list",
+      "request": {
+        "items": [
+          {
+            "recipe_id": "RCP00001",
+            "servings": 7
+          },
+          {
+            "recipe_id": "RCP00002",
+            "servings": 2
+          }
+        ],
+        "prices": [
+          {
+            "canonical_id": "ING_ONION",
+            "unit": "medium",
+            "usd_per_unit": 0.5
+          }
+        ],
+        "pantry": [
+          "ING_BUTTER",
+          "ING_CHICKEN",
+          "ING_CHICKPEA_FLOUR",
+          "ING_FENUGREEK_LEAVES",
+          "ING_GARLIC",
+          "ING_MUSTARD_SEEDS",
+          "ING_MUTTON",
+          "ING_OIL",
+          "ING_ONION",
+          "ING_PANEER",
+          "ING_SALT",
+          "ING_SHRIMP",
+          "ING_SUGAR",
+          "ING_WHEAT_FLOUR"
+        ]
+      },
+      "status": 200,
+      "observed": {
+        "items": [],
+        "unresolved": [],
+        "cost_complete": true,
+        "total_cost_usd": 0
+      },
+      "passed": true
+    }
+  ]
+}

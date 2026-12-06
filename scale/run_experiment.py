@@ -57,9 +57,10 @@ ROOT = Path(__file__).resolve().parents[1]
 PART_A = ROOT / "part_a"
 EVIDENCE = ROOT / "docs" / "evidence"
 
-PSQL = shutil.which("psql") or "/Applications/Postgres.app/Contents/Versions/latest/bin/psql"
-BASE_ENV = {"PATH": os.path.dirname(PSQL) + ":/usr/bin:/bin:/usr/sbin:/sbin",
-            "PGCLIENTENCODING": "UTF8"}
+PSQL = (os.environ.get("PSQL") or shutil.which("psql")
+        or "/Applications/Postgres.app/Contents/Versions/latest/bin/psql")
+BASE_ENV = dict(os.environ, PGCLIENTENCODING="UTF8")
+BASE_ENV["PATH"] = os.path.dirname(PSQL) + ":" + BASE_ENV.get("PATH", "/usr/bin:/bin")
 
 FACTOR = {"small": 1, "medium": 5, "large": 20}
 TABLES = [
@@ -73,8 +74,8 @@ def run_psql(schema: str | None, args: list[str], cwd: Path | None = None) -> su
     env = dict(BASE_ENV)
     if schema:
         env["PGOPTIONS"] = f"--search_path={schema}"
-    proc = subprocess.run([PSQL, "-h", "127.0.0.1", *args], cwd=str(cwd or ROOT),
-                          capture_output=True, text=True, env=env)
+    proc = subprocess.run([PSQL, "-X", "-h", "127.0.0.1", *args], cwd=str(cwd or ROOT),
+                          capture_output=True, encoding="utf-8", errors="replace", env=env)
     if proc.returncode != 0:
         sys.exit(f"psql failed: {' '.join(args)}\n{proc.stdout}\n{proc.stderr}")
     return proc
