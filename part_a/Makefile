@@ -15,7 +15,7 @@ help:
 	@echo "make load        Load into PostgreSQL (needs DATABASE_URL and schema.sql)"
 	@echo "make test        Unit tests + correctness verification"
 	@echo "make verify      Correctness verification only"
-	@echo "make demo        Print the before/after figures used in the video"
+	@echo "make demo        Print the before/after figures used in the report"
 	@echo "make pack        Compress scale CSVs above 50 MB to .csv.gz"
 	@echo "make unpack      Restore from .csv.gz"
 	@echo "make help        Show this help"

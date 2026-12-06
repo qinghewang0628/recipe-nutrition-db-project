@@ -46,7 +46,7 @@ Do not rename or retype a column, do not relax a `CHECK`: Part A's eleven CSVs,
 the loaders and the scale experiment all sit on top of them, and the report
 quotes them. If Part C genuinely needs a change, add a row to the change record
 (`docs/schema-design.md` section 7) and tell A and D the same day, so the report
-and the video do not describe a schema that no longer exists. Additive objects
+and the API do not describe a schema that no longer exists. Additive objects
 (views, the API's own tables, extra indexes) need no ceremony.
 
 ## 3. The three queries and the index each one owns
@@ -135,7 +135,6 @@ What this means for the API layer:
 | What the queries return | `docs/evidence/query_results.txt` (10 / 14 / 20 rows) |
 | Schema, keys, indexes, dictionary | `docs/schema-design.md`, `docs/data_dictionary.md` |
 | Figures | `docs/figures/er-diagram.{png,svg}`, `timings.{png,svg}` |
-| The demo video's database segment | `demo/tour.sql`, `demo/gui_demo.sql`, `demo/index_experiment.py`, `demo/build_fresh_db.sh`, plan and expected output in `docs/demo/runbook.md` |
 | The chapter's own tables and figures | `report/PartB-chapter-en.docx`, `report/PartB-chapter-zh.docx`, regenerated from the CSVs above by `tools/build_part_b_report.py`; `tools/check_part_b_report.py` re-checks that the layout still matches Part A's chapter |
 
 The `docs/figures/*` files and `docs/data_dictionary.md` are generated, not
@@ -148,7 +147,7 @@ touching `sql/schema.sql`.
 
 ## 7. Out of scope for Part B
 
-The API, the front end, the merged report and the video belong to C and D. Part
+The API, the front end and the merged report belong to C and D. Part
 B adds no triggers, no stored procedures, no roles or grants and no streaming
 ingest: the database is loaded in bulk and read-only afterwards, which is why
 `ANALYZE` after load is the whole statistics story.

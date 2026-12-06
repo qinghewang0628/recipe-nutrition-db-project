@@ -4,23 +4,26 @@ A DSC5003 Track 1 database application for finding recipes from ingredients on h
 
 ## Repository layout
 
-| Path | Owner | What is in it |
+The tree is grouped by the four parts of the system: A prepares the data, B owns
+the database, C wraps it in a service, D draws the client. `tools/` and
+`.github/` are shared by all four, and the raw course CSVs stay outside the
+repository.
+
+| Part | Path | What is in it |
 |---|---|---|
-| `part_a/` | A | Cleaning package: `etl/` pipeline, `sql/load_*.sql` COPY loaders, `tests/`, `docs/` (rules, provenance, profiles), `report/` chapter. Everything under `data/` is generated locally and not committed. |
-| `sql/` | B | `schema.sql` (11 tables, 125 columns, 10 FKs, 56 CHECKs), `index.sql` (4 secondary indexes, ends with `ANALYZE`), `queries.sql` (q1-q3, runnable as-is). |
-| `scale/` | B | `derive_missing_tables.sql`, `load_ingredient_master.sql`, `check_equivalence.sql`, `run_experiment.py` - the x1/x5/x20 benchmark. |
-| `demo/` | B | `gui_demo.sql` (the DBeaver tour used in the video), `tour.sql` (same tour for `psql`), `index_experiment.py` (indexes on vs off), `build_fresh_db.sh`. |
-| `part_c/` | C | FastAPI service: `app.py`, `search.py`, `business.py`, `response.py`, `inputs.py`, `db.py`, SQL under `sql/`, unit tests, Dockerfile and Compose files. See [API notes](part_c/API.md). |
-| `frontend/` | D | Vite + React + TypeScript client: `src/` (four pages), Playwright scenarios in `tests/`, prebuilt bundle in `dist/`. |
-| `tools/` | B/D | Generators and helpers: `gen_data_dictionary.py`, `plot_timings.py`, `gen_er_diagram.py`, `build_part_b_report.py` + `check_part_b_report.py`, and `prepare_data.py`, `launch.py`, `check_frontend_api.py`. |
-| `docs/` | B/D | The written record: `HANDOFF.md` (what C and D need from B), `schema-design.md` (ER + 3NF), `data_dictionary.md` (physical dictionary), `load_verification.md`, `scale_experiment.md`, `dataset_assessment.md`. |
-| `docs/evidence/` | B | Raw psql output and CSVs behind every number quoted in the documents above. |
-| `docs/figures/` | B | `er-diagram.png` / `.svg` and `timings.png` / `.svg`, both produced by scripts in `tools/`. |
-| `docs/integration/` | D | Cross-layer record: API and browser JSON results, screenshots of the five screens. |
-| `docs/demo/` | B/D | The video segment: `runbook.md` (recording plan), `video-script.md` (narration), `video-steps.md` (click-by-click). |
-| `report/` | B/D | The report chapters: `PartB-chapter-en.docx` and `PartB-chapter-zh.docx`. |
-| `.github/workflows/` | D | CI: builds the frontend and runs the backend unit tests on every push. |
-| `dataset/` | — | The five raw course CSVs, kept locally only; the licence is unconfirmed, so Git ignores them. |
+| A — data | `part_a/` | Cleaning package: `etl/` pipeline, `sql/load_*.sql` COPY loaders, `tests/`, `docs/` (rules, provenance, profiles), `report/` chapter. Everything under `data/` is generated locally and not committed. |
+| B — database | `sql/` | `schema.sql` (11 tables, 125 columns, 10 FKs, 56 CHECKs), `index.sql` (4 secondary indexes, ends with `ANALYZE`), `queries.sql` (q1-q3, runnable as-is). |
+| B — database | `scale/` | `derive_missing_tables.sql`, `load_ingredient_master.sql`, `check_equivalence.sql`, `run_experiment.py` - the x1/x5/x20 benchmark. |
+| B — database | `report/` | The database chapter: `PartB-chapter-en.docx` and `PartB-chapter-zh.docx`, rebuilt by `tools/build_part_b_report.py`. |
+| B — database | `docs/` | `HANDOFF.md` (what C and D need from B), `schema-design.md` (ER + 3NF), `data_dictionary.md` (physical dictionary), `load_verification.md`, `scale_experiment.md`, `dataset_assessment.md`. |
+| B — database | `docs/evidence/` | Raw psql output and CSVs behind every number quoted in the documents above. |
+| B — database | `docs/figures/` | `er-diagram.png` / `.svg` and `timings.png` / `.svg`, both produced by scripts in `tools/`. |
+| C — service | `part_c/` | FastAPI service: `app.py`, `search.py`, `business.py`, `response.py`, `inputs.py`, `db.py`, SQL under `sql/`, unit tests, Dockerfile and Compose files. See [API notes](part_c/API.md). |
+| D — client | `frontend/` | Vite + React + TypeScript client: `src/` (four pages), Playwright scenarios in `tests/`, prebuilt bundle in `dist/`. |
+| D — client | `docs/integration/` | Cross-layer record: API and browser JSON results, screenshots of the five screens. |
+| shared | `tools/` | Generators and helpers: `gen_data_dictionary.py`, `plot_timings.py`, `gen_er_diagram.py`, `build_part_b_report.py` + `check_part_b_report.py`, and `prepare_data.py`, `launch.py`, `check_frontend_api.py`. |
+| shared | `.github/workflows/` | CI: builds the frontend and runs the backend unit tests on every push. |
+| local only | `dataset/` | The five raw course CSVs; the licence is unconfirmed, so Git ignores them. |
 
 ## Source code guide
 
@@ -89,7 +92,7 @@ $stateDir = Join-Path $env:LOCALAPPDATA 'dsc5003-pantry-table'
 
 Use a fresh state directory for the first initialization. To restart its stopped database, run `& "$pgBin\pg_ctl.exe" -D "$stateDir\data" -l "$stateDir\postgres.log" -w start -o "-p 55433 -h 127.0.0.1"` and then the Uvicorn command. Both the database and API bind to loopback.
 
-## Demonstrate a complete journey
+## Walk through a complete journey
 
 ![Recipe search with filters and database results](docs/integration/screenshots/01-search.png)
 
@@ -106,12 +109,10 @@ A/B/C's original database and API behavior, D's extensions, and the browser resu
 | Area | Contents |
 |---|---|
 | `part_a/` | Member A's cleaning, canonicalization, dietary and allergen mappings, data profiles, SQL loaders and tests. See [data provenance](part_a/docs/data_sources_and_license.md). |
-| `sql/`, `scale/`, `docs/` | Member B's PostgreSQL schema, indexes, queries, ER diagram, scale experiments and query plans. See [schema design](docs/schema-design.md) and the [handoff](docs/HANDOFF.md). |
-| `demo/`, `docs/demo/` | Member B's on-camera tour (`gui_demo.sql`, `tour.sql`, `index_experiment.py`) and D's recording plan plus the two narration documents. |
+| `sql/`, `scale/`, `docs/`, `report/` | Member B's PostgreSQL schema, indexes, queries, ER diagram, scale experiments, query plans and the database chapter. See [schema design](docs/schema-design.md) and the [handoff](docs/HANDOFF.md). |
 | `part_c/` | Member C's FastAPI service, business rules, validation, PostgreSQL driver and Compose setup. [Baseline API](part_c/API.md). |
-| `frontend/` | Member D's React + TypeScript client, Vite build, shared pantry/meal selections, CSS and browser tests. |
-| `report/` | The written chapters in Word: `PartB-chapter-en.docx`, `PartB-chapter-zh.docx`, rebuilt by `tools/build_part_b_report.py`. |
-| `tools/`, `docs/integration/` | Data preparation, local launch helpers, cross-layer checks, measured evidence and screenshots. |
+| `frontend/`, `docs/integration/` | Member D's React + TypeScript client, Vite build, shared pantry/meal selections, CSS, browser tests and the cross-layer record. |
+| `tools/` | Data preparation, local launch helpers, document and figure generators, cross-layer checks. |
 
 For this integrated release, D added optional per-serving `min_protein_g`, `max_protein_g`, `min_fat_g` and `max_fat_g` to both filter search and combined browse. Bounds are inclusive. Negative values or reversed limits return 422. `POST /shopping-list` accepts optional `pantry` (canonical IDs) to exclude owned lines before pricing. Omission preserves Member C's original full-list behavior. The same FastAPI service serves the compiled UI at `/ui/`.
 
@@ -215,15 +216,6 @@ In particular:
 - `steps.estimated_time_minutes` is not a duration metric;
 - `is_halal` is not corrected - see `recipe_dietary_audit.halal_proxy`.
 
-### The recorded demo
-
-`demo/gui_demo.sql` is the DBeaver tour used in the video segment: the schema,
-the three queries, the index experiment and two deliberately rejected updates.
-`docs/demo/runbook.md` is the recording plan, `video-script.md` the narration and
-`video-steps.md` the click-by-click version. `demo/tour.sql` runs the same tour
-from `psql`; `demo/build_fresh_db.sh` rebuilds the database from the cleaned CSVs
-in about three seconds.
-
 ## Develop and verify
 
 For frontend development, start the backend on port 8503. After installing the frontend dependencies above, run:
@@ -244,7 +236,7 @@ With the integrated service running, `npm test` in `frontend/` executes three Pl
 | A | Cleaning, profiling, canonicalization, scale tiers | Delivered (`part_a/`) |
 | B | Schema, indexes, core queries, ER diagram, x1/x5/x20 experiment | Delivered (`sql/`, `scale/`, `docs/`, `report/`) |
 | C | FastAPI service, validation, business rules, Compose setup | Delivered (`part_c/`) |
-| D | React client, integration record, recorded demonstration | Delivered (`frontend/`, `docs/integration/`, `docs/demo/`) |
+| D | React client, integration record, browser tests | Delivered (`frontend/`, `docs/integration/`) |
 
 Nothing in the repository is generated at clone time except the cleaned CSVs
 (`tools/prepare_data.py`), the two figures (`tools/gen_er_diagram.py`,

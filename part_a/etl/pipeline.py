@@ -154,7 +154,7 @@ def main(argv: list[str] | None = None) -> int:
     U.section(f"make seed finished in {time.time() - t0:.1f}s")
     print(f"  Ingredient rows {stats['raw_ingredient_rows']:,} -> {stats['clean_ingredient_rows']:,}")
     print(f"  Labels corrected {stats['relabelled_flags']:,}; recipes clipped {stats['clipped_recipes']}")
-    print("  See README.md, report/ and video/")
+    print("  See README.md and report/")
     return 0
 
 

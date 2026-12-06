@@ -19,7 +19,7 @@ make seed-sql    Rebuild sql/load_*.sql and data/manifest.json
 make load        Load into PostgreSQL (needs DATABASE_URL and schema.sql)
 make test        Unit tests + correctness verification
 make verify      Correctness verification only
-make demo        Print the before/after figures used in the video
+make demo        Print the before/after figures used in the report
 make pack        Compress scale CSVs above 50 MB to .csv.gz
 make unpack      Restore from .csv.gz
 make help        Show this help"""

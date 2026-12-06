@@ -146,19 +146,7 @@ Times New Roman, numbered headings, simple tables, no decorative elements.
 
 ---
 
-## 8. `video/` — demonstration material
-
-| File                     | Purpose                                                                                                                                                    |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `demo_walkthrough.md`    | Complete demonstration process: function-to-step mapping with display focus, shot-by-shot runbook, extended reviewer walkthrough, post-recording checklist |
-| `presentation_script.md` | Verbatim 87-second English script, timeline, subtitles, 22-row number-to-evidence table, teleprompter text                                                 |
-
-The script and the walkthrough are aligned shot by shot. Every spoken figure
-traces to `docs/profile_metrics.md`.
-
----
-
-## 9. Verification status
+## 8. Verification status
 
 | Check                                                   | Result                                          |
 | ------------------------------------------------------- | ----------------------------------------------- |

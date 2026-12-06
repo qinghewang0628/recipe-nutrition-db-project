@@ -148,7 +148,7 @@ Three scale CSVs exceed GitHub's 50 MB warning threshold. They are committed as 
 
 First, label errors were not a simple repair problem. Whether eggs count as vegetarian, whether cross-contamination affects gluten-free status, and whether chickpea flour is gluten-free all change the answer. The rules were therefore externalised into dietary_rules.csv with their expression, source, verifiability, conflict policy and stated convention. Changing a convention requires editing one set and rerunning the pipeline, not editing code.
 
-Second, the most serious cleaning error would have been over-confidence. The is_halal conflicts look like ordinary dirty data but cannot be resolved from ingredient names. Verifiability was made a first-class column (is_halal_verifiable) rather than a comment, and the field is labelled as unverifiable in the dictionary, the cleaning rules, this report and the video subtitles.
+Second, the most serious cleaning error would have been over-confidence. The is_halal conflicts look like ordinary dirty data but cannot be resolved from ingredient names. Verifiability was made a first-class column (is_halal_verifiable) rather than a comment, and the field is labelled as unverifiable in the dictionary, the cleaning rules and this report.
 
 Third, three physical dimensions cannot be converted losslessly. Shopping lists require an additive quantity, but the density of a tablespoon of oil differs from that of flour. The design keeps a lossless layer (dimension, canonical value, canonical unit) for business queries and a separate, explicitly approximate gram layer for aggregation only. Nutrition is never derived from quantities.
 
@@ -166,7 +166,7 @@ The general lessons are that structural integrity does not imply fitness for use
 - Synthetic scale tiers support index-scalability experiments only and must not be compared with the paper's absolute results.
 - The dataset licence, attribution and permission for public release are unconfirmed. Raw CSVs remain excluded from the repository.
 - The course brief and the assignment rubric describe different tracks. This report follows the rubric's paper-reproduction requirement; the alternative wording is recorded in docs/project_context.md.
-- Group member names, undergraduate majors, the repository URL, the video URL and the final PDF filename are supplied by the group lead and Person D before submission.
+- Group member names, undergraduate majors, the repository URL and the final PDF filename are supplied by the group lead and Person D before submission.
 ## 8. Conclusion
 
 This work converted a structurally clean but semantically unreliable course dataset into a documented, reproducible foundation for the database experiments that follow. The pipeline corrects 10,862 verifiable label values, reduces 103,908 ingredient rows to a canonical 95,912, normalises 1,517 free-text quantity strings into three dimensions, winsorises 143 outlying recipes, and derives allergen, IDF and full-text tables. Crucially, it also declines to correct what cannot be verified. Fifty executable assertions, twenty-five unit tests and a byte-identical rebuild demonstrate correctness and determinism. All artefacts are reproduced by one command and are ready for schema design, indexing and query evaluation in the subsequent project stages.
@@ -186,13 +186,13 @@ All commands are executed from the repository root.
 
 `python make.py seed          # full eight-step rebuild`  
 `python make.py test          # 25 unit tests + 50 correctness assertions`  
-`python make.py demo          # before/after figures used in the video`  
+`python make.py demo          # before/after figures used in the report`  
 `python make.py pack          # compress scale CSVs above 50 MB`  
 `python make.py unpack        # restore them after cloning`  
 `python make.py load DATABASE_URL=postgres://user:pwd@host:5432/recipes`  
 ## Appendix B. Deliverable Index
 
-A file-by-file index is provided in DELIVERY_MANIFEST.md at the repository root. The principal artefacts are etl/ (source code), sql/ (loaders), data/clean/ and data/scales/ (datasets), docs/ (technical documentation), report/PartA_Final_Report.docx (this report) and video/ (demonstration material).
+A file-by-file index is provided in DELIVERY_MANIFEST.md at the repository root. The principal artefacts are etl/ (source code), sql/ (loaders), data/clean/ and data/scales/ (datasets), docs/ (technical documentation), report/PartA_Final_Report.docx (this report).
 
 
 ---

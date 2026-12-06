@@ -1,4 +1,4 @@
-"""Start the local course demo from an extracted package with Docker Compose."""
+"""Start the application from a checked-out repository with Docker Compose."""
 from pathlib import Path
 import argparse
 import os
